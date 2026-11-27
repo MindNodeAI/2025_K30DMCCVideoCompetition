@@ -334,6 +334,38 @@
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
+        // --- 網址正規化工具 (避免缺 https:// 或空值造成閃退重載) ---
+        function normalizeUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== 'string') return '';
+            const trimmed = rawUrl.trim();
+            if (!trimmed || trimmed === '#') return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
+        }
+
+        // --- 複製連結到剪貼簿 (相容 iFrame 與各瀏覽器) ---
+        function copyUrlToClipboard(url, label) {
+            if (!url) {
+                showToast(`${label} 尚未上傳或填寫`, true);
+                return;
+            }
+            const tempInput = document.createElement('textarea');
+            tempInput.value = url;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.focus();
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`已複製「${label}」連結，可直接貼到瀏覽器開啟`);
+            } catch (err) {
+                showToast('複製失敗，請手動選取網址複製', true);
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        }
+
         // --- 取得團隊學校、科系、代表人資訊 (相容新舊資料結構) ---
         function getTeamMeta(reg) {
             const captain = reg.team?.members?.[0] || {};
@@ -663,12 +695,62 @@
                 </div>
             `).join('');
 
+            const ytLink = normalizeUrl(reg.videoDelivery?.youtubeLink);
+            const vidUrl = normalizeUrl(reg.files?.videoUrl);
+            const idUrl = normalizeUrl(reg.files?.studentIdUrl);
+            const presentationUrl = normalizeUrl(reg.files?.presentationUrl);
+
+            const safeAttr = (url) => url.replace(/"/g, '&quot;');
+            const fileItems = [
+                { label: 'YouTube 作品連結', url: ytLink, icon: 'fa-brands fa-youtube text-red-500', btnClass: 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100' },
+                { label: 'MP4 影音原始檔', url: vidUrl, icon: 'fa-solid fa-film text-slate-700', btnClass: 'bg-slate-800 text-white border-slate-800 hover:bg-slate-700' },
+                { label: '15 頁作品介紹簡報 (PDF)', url: presentationUrl, icon: 'fa-regular fa-file-pdf text-blue-600', btnClass: 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100' },
+                { label: '全體成員學生證 / 在學證明', url: idUrl, icon: 'fa-solid fa-id-card text-emerald-600', btnClass: 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200' }
+            ];
+
+            const filesStatusHtml = fileItems.map((item, idx) => {
+                if (item.url) {
+                    return `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                    <i class="${item.icon}"></i>
+                                    <span>${item.label}</span>
+                                    <span class="text-[11px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">已繳交</span>
+                                </div>
+                                <div class="text-xs text-slate-400 truncate mt-1" title="${safeAttr(item.url)}">${item.url}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="${safeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${item.btnClass}">
+                                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>開啟
+                                </a>
+                                <button type="button" class="copy-file-url-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition" data-idx="${idx}" title="複製連結">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-dashed border-slate-200">
+                        <div class="font-bold text-slate-400 text-xs flex items-center gap-1.5">
+                            <i class="${item.icon} opacity-40"></i>
+                            <span>${item.label}</span>
+                        </div>
+                        <span class="text-xs font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded">尚未上傳 / 未填寫</span>
+                    </div>
+                `;
+            }).join('');
+
             document.getElementById('modalContent').innerHTML = `
                 ${missingWarning}
                 <div class="grid grid-cols-2 gap-4 mb-2">
                     <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><strong class="block mb-1 text-slate-400 text-xs">參賽組別</strong><span class="font-bold text-blue-600">${reg.groupCategory}</span></div>
                     <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><strong class="block mb-1 text-slate-400 text-xs">隊長簽名</strong><span class="font-bold text-slate-700">${reg.agreements?.signature}</span></div>
                 </div>
+
+                <h4 class="font-bold text-slate-800 border-b-2 border-blue-100 pb-1 mt-4 mb-3">作品檔案與連結檢視</h4>
+                <div class="space-y-2 mb-4">${filesStatusHtml}</div>
                 
                 <h4 class="font-bold text-slate-800 border-b-2 border-emerald-100 pb-1 mt-4">團隊成員</h4>
                 <ul class="pl-2">${membersHtml}</ul>
@@ -689,17 +771,27 @@
                 ${aiHtml}
             `;
 
-            const ytLink = reg.videoDelivery?.youtubeLink || '#';
-            const vidUrl = reg.files?.videoUrl || '#';
-            const idUrl = reg.files?.studentIdUrl || '#';
-            const presentationUrl = reg.files?.presentationUrl || '#';
+            document.querySelectorAll('.copy-file-url-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = Number(e.currentTarget.getAttribute('data-idx'));
+                    const item = fileItems[idx];
+                    if (item) copyUrlToClipboard(item.url, item.label);
+                });
+            });
+
+            const renderFooterLink = (url, label, iconClass, activeClass) => {
+                if (url) {
+                    return `<a href="${safeAttr(url)}" target="_blank" rel="noopener noreferrer" class="${activeClass} px-4 py-2 rounded-lg font-bold text-sm transition shadow-sm"><i class="${iconClass} mr-1"></i> ${label}</a>`;
+                }
+                return `<button type="button" disabled class="bg-slate-100 text-slate-400 border border-slate-200 px-3.5 py-2 rounded-lg font-bold text-sm cursor-not-allowed" title="參賽團隊尚未上傳或填寫"><i class="${iconClass} mr-1 opacity-50"></i> ${label} (缺)</button>`;
+            };
 
             document.getElementById('modalFooter').innerHTML = `
                 <button type="button" id="downloadSingleExcelBtn" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-lg font-bold text-sm hover:bg-emerald-100 transition shadow-sm"><i class="fa-solid fa-file-excel mr-1"></i> 匯出本隊 Excel</button>
-                <a href="${idUrl}" target="_blank" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-bold text-sm hover:bg-slate-300 transition shadow-sm"><i class="fa-solid fa-id-card mr-1"></i> 檢視學生證</a>
-                <a href="${presentationUrl}" target="_blank" class="bg-blue-50 text-blue-600 border border-blue-200 px-4 py-2 rounded-lg font-bold text-sm hover:bg-blue-100 transition shadow-sm"><i class="fa-regular fa-file-pdf mr-1"></i> 作品簡報</a>
-                <a href="${vidUrl}" target="_blank" class="bg-slate-800 text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-slate-700 transition shadow-sm"><i class="fa-solid fa-download mr-1"></i> MP4 原檔</a>
-                <a href="${ytLink}" target="_blank" class="bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-100 transition shadow-sm"><i class="fa-brands fa-youtube mr-1"></i> YouTube</a>
+                ${renderFooterLink(idUrl, '檢視學生證', 'fa-solid fa-id-card', 'bg-slate-200 text-slate-700 hover:bg-slate-300')}
+                ${renderFooterLink(presentationUrl, '作品簡報', 'fa-regular fa-file-pdf', 'bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100')}
+                ${renderFooterLink(vidUrl, 'MP4 原檔', 'fa-solid fa-download', 'bg-slate-800 text-white hover:bg-slate-700')}
+                ${renderFooterLink(ytLink, 'YouTube', 'fa-brands fa-youtube', 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100')}
             `;
             document.getElementById('downloadSingleExcelBtn').addEventListener('click', () => {
                 exportToExcel([reg], `${reg.groupCategory}_${reg.projectName || '單隊資料'}`);
