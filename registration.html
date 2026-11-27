@@ -21,6 +21,26 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col relative">
 
+    <!-- 報名已截止全螢幕鎖定畫面 -->
+    <div id="deadlineClosedScreen" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/95 backdrop-blur-md p-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-10 max-w-md w-full text-center border border-slate-200">
+            <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <i class="fa-solid fa-calendar-xmark text-4xl text-red-500"></i>
+            </div>
+            <h1 class="text-3xl font-black text-slate-800 mb-3">報名已截止</h1>
+            <p class="text-slate-600 font-medium text-sm mb-6 leading-relaxed">
+                2026 全國大專校院暨高中職「2050 永續生活願景」短影音行銷競賽已於 <strong class="text-red-600">2026 年 11 月 27 日 23:59</strong> 截止報名與補件作業，感謝您的熱情參與！
+            </p>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs text-slate-500 mb-8 leading-relaxed">
+                <i class="fa-solid fa-bullhorn text-emerald-500 mr-1"></i>
+                得獎名單將於 <strong class="text-slate-700">2026 年 12 月 7 日（一）</strong> 公告於官方網站，敬請期待。
+            </div>
+            <a href="index.html" class="w-full inline-flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-6 rounded-xl transition shadow-lg">
+                <i class="fa-solid fa-house mr-2"></i> 返回官方首頁
+            </a>
+        </div>
+    </div>
+
     <!-- LINE/FB 內建瀏覽器警告 Banner -->
     <div id="inAppBrowserWarning" class="hidden bg-red-600 text-white p-4 text-center sticky top-0 z-[100] shadow-md w-full">
         <div class="max-w-xl mx-auto">
@@ -68,6 +88,17 @@
 
         <main class="flex-1 w-full max-w-5xl mx-auto p-4 md:p-8">
             
+            <!-- 報名截止倒數提示 Banner -->
+            <div id="countdownBanner" class="hidden mb-6 bg-emerald-50 border border-emerald-200 px-5 py-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-2 shadow-sm">
+                <div class="flex items-center text-emerald-800 font-bold text-sm">
+                    <i class="fa-solid fa-clock text-emerald-600 mr-2 text-base"></i>
+                    <span>距離報名及補件截止（2026/11/27 23:59）剩餘：</span>
+                </div>
+                <div id="countdownTimer" class="font-black text-lg text-emerald-700 tracking-wider bg-white px-4 py-1 rounded-xl border border-emerald-200 shadow-inner">
+                    計算中...
+                </div>
+            </div>
+
             <!-- 缺件提醒 Banner (登入後若有缺件會顯示) -->
             <div id="missingItemsBanner" class="hidden mb-6 bg-amber-50 border-l-4 border-amber-500 p-6 rounded-r-2xl shadow-sm">
                 <div class="flex items-start">
@@ -346,6 +377,58 @@
         let existingDocId = null; 
         let existingFiles = {};   
 
+        // --- 報名截止時間控制機制 (台灣時間 2026-11-27 23:59:59) ---
+        const REGISTRATION_DEADLINE = new Date('2026-11-27T23:59:59+08:00').getTime();
+
+        function isRegistrationClosed() {
+            return Date.now() > REGISTRATION_DEADLINE;
+        }
+
+        function checkDeadlineAndUpdateUI() {
+            const now = Date.now();
+            const diff = REGISTRATION_DEADLINE - now;
+
+            if (diff <= 0) {
+                // 時間已到：強制顯示截止畫面並鎖定送出按鈕
+                document.getElementById('deadlineClosedScreen').classList.remove('hidden');
+                const submitBtn = document.getElementById('submitBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                return true;
+            }
+
+            // 尚未截止：更新倒數計時橫幅
+            const banner = document.getElementById('countdownBanner');
+            const timerEl = document.getElementById('countdownTimer');
+            if (banner && timerEl) {
+                banner.classList.remove('hidden');
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                const pad = (n) => String(n).padStart(2, '0');
+                timerEl.textContent = days > 0
+                    ? `${days} 天 ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+                    : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+
+                // 最後 1 小時改為紅色警示樣式
+                if (diff < 60 * 60 * 1000) {
+                    banner.classList.remove('bg-emerald-50', 'border-emerald-200');
+                    banner.classList.add('bg-red-50', 'border-red-200');
+                    timerEl.classList.remove('text-emerald-700', 'border-emerald-200');
+                    timerEl.classList.add('text-red-600', 'border-red-200');
+                }
+            }
+            return false;
+        }
+
+        // 頁面載入立即檢查，並每秒更新一次（時間一到自動鎖定）
+        checkDeadlineAndUpdateUI();
+        setInterval(checkDeadlineAndUpdateUI, 1000);
+
         function checkInAppBrowser() {
             const ua = navigator.userAgent || navigator.vendor || window.opera;
             const isLine = (ua.indexOf("Line") > -1);
@@ -604,6 +687,13 @@
 
         document.getElementById('registrationForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            // 送出前再次檢查是否已超過截止時間
+            if (isRegistrationClosed()) {
+                checkDeadlineAndUpdateUI();
+                window.showMessage('error', '報名已截止', '系統已超過 2026/11/27 23:59 報名截止時間，無法再送出或修改資料。');
+                return;
+            }
             
             // 解決「手機版吃掉原生警告」：手動驗證並強制跳出客製化錯誤提示
             const form = e.target;
