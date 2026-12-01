@@ -200,6 +200,15 @@
                     </span>
                 </div>
 
+                <!-- 暫定排行警告橫幅 (當有作品尚有評審未評分時自動顯示) -->
+                <div id="provisionalRankingBanner" class="hidden mb-4 shrink-0 bg-amber-50 border-l-4 border-amber-500 px-4 py-3 rounded-r-xl shadow-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center text-amber-900 text-xs md:text-sm font-bold">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500 text-lg mr-2.5"></i>
+                        <span id="provisionalRankingText">目前排行僅為暫定結果：尚有作品未完成所有評審評分。</span>
+                    </div>
+                    <span class="text-xs font-black bg-amber-200/70 text-amber-900 px-2.5 py-1 rounded-full shrink-0">暫定排行</span>
+                </div>
+
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex-1 flex flex-col">
                     <div class="overflow-x-auto flex-1">
                         <table class="w-full text-left text-sm whitespace-nowrap">
@@ -209,7 +218,7 @@
                                     <th class="p-4 font-bold">作品名稱</th>
                                     <th class="p-4 font-bold">組別</th>
                                     <th class="p-4 font-bold">學校 / 代表人</th>
-                                    <th class="p-4 font-bold text-center">已評人數</th>
+                                    <th class="p-4 font-bold text-center">評分進度 / 狀態</th>
                                     <th class="p-4 font-bold text-right">平均總分</th>
                                     <th class="p-4 font-bold text-center">評分明細</th>
                                 </tr>
@@ -269,6 +278,7 @@
                 <button onclick="document.getElementById('scoreDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-red-500 text-xl transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-6 overflow-x-auto overflow-y-auto flex-1">
+                <div id="scoreModalUnscoredNotice" class="hidden mb-4"></div>
                 <table class="w-full text-left text-sm border-collapse min-w-[700px]">
                     <thead class="bg-slate-100 text-slate-700">
                         <tr>
@@ -315,622 +325,158 @@
         
         let allRegistrations = [];
         let allScores = [];
+        let allJudges = [];
         let currentGroupFilter = '全部';
         let pendingDeleteId = null;
         let allRankData = [];
         let currentScoreGroupFilter = '全部';
-
-        // --- Toast 提示工具 ---
-        let toastTimer = null;
-        function showToast(msg, isError = false) {
-            const toast = document.getElementById('adminToast');
-            const icon = document.getElementById('adminToastIcon');
-            document.getElementById('adminToastMsg').textContent = msg;
-            icon.className = isError
-                ? 'fa-solid fa-circle-xmark text-red-400 text-lg'
-                : 'fa-solid fa-circle-check text-emerald-400 text-lg';
-            toast.classList.remove('hidden');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
-        }
-
-        // --- 網址正規化工具 (避免缺 https:// 或空值造成閃退重載) ---
-        function normalizeUrl(rawUrl) {
-            if (!rawUrl || typeof rawUrl !== 'string') return '';
-            const trimmed = rawUrl.trim();
-            if (!trimmed || trimmed === '#') return '';
-            if (/^https?:\/\//i.test(trimmed)) return trimmed;
-            return 'https://' + trimmed;
-        }
-
-        // --- 複製連結到剪貼簿 (相容 iFrame 與各瀏覽器) ---
-        function copyUrlToClipboard(url, label) {
-            if (!url) {
-                showToast(`${label} 尚未上傳或填寫`, true);
-                return;
-            }
-            const tempInput = document.createElement('textarea');
-            tempInput.value = url;
-            tempInput.style.position = 'fixed';
-            tempInput.style.opacity = '0';
-            document.body.appendChild(tempInput);
-            tempInput.focus();
-            tempInput.select();
-            try {
-                document.execCommand('copy');
-                showToast(`已複製「${label}」連結，可直接貼到瀏覽器開啟`);
-            } catch (err) {
-                showToast('複製失敗，請手動選取網址複製', true);
-            } finally {
-                document.body.removeChild(tempInput);
-            }
-        }
-
-        // --- 取得團隊學校、科系、代表人資訊 (相容新舊資料結構) ---
-        function getTeamMeta(reg) {
-            const captain = reg.team?.members?.[0] || {};
-            return {
-                school: captain.school || reg.team?.school || '未填寫',
-                department: captain.department || '未填寫',
-                captainName: reg.team?.captainName || captain.name || '未填寫'
-            };
-        }
-
-        // --- 取得目前篩選組別的資料 ---
-        function getFilteredRegistrations() {
-            if (currentGroupFilter === '全部') return allRegistrations;
-            return allRegistrations.filter(r => r.groupCategory === currentGroupFilter);
-        }
-
-        // --- 組別篩選切換 ---
-        window.setGroupFilter = function(group) {
-            currentGroupFilter = group;
-            document.querySelectorAll('.group-filter-btn').forEach(btn => {
-                if (btn.getAttribute('data-group') === group) {
-                    btn.className = 'group-filter-btn px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold bg-slate-800 text-white transition shadow-sm';
-                } else {
-                    btn.className = 'group-filter-btn px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-                }
-            });
-            renderTable();
-        };
-
-        // --- UI Tabs 頁籤切換邏輯 ---
-        window.switchTab = function(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            
-            const targetTab = document.getElementById(tabId);
-            if (targetTab) {
-                targetTab.classList.remove('hidden');
-            }
-            
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = 'tab-btn px-3 md:px-4 py-1.5 rounded-md text-xs md:text-sm font-bold text-slate-400 hover:text-white transition';
-            });
-            event.target.className = 'tab-btn active px-3 md:px-4 py-1.5 rounded-md text-xs md:text-sm font-bold bg-slate-700 text-white transition';
-            
-            if(tabId === 'tab-judges') loadJudges();
-            if(tabId === 'tab-scores') loadScoresAndRank();
-        };
-
-        // --- 登入邏輯 ---
-        document.getElementById('googleLoginBtn').addEventListener('click', async () => {
-            try { await signInWithPopup(auth, provider); } 
-            catch (error) { alert("登入失敗：" + error.message); }
-        });
-
-        document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
-
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                if (allowedAdmins.includes(user.email)) {
-                    enterDashboard(user.email);
-                    loadRegistrations(); // 從 Firestore 讀取真實資料
-                } else {
-                    signOut(auth);
-                    document.getElementById('loginErrorMsg').textContent = "權限不足：您不是系統管理員。若您是評審，請至評審專用入口登入。";
-                    document.getElementById('loginErrorMsg').classList.remove('hidden');
-                }
-            } else {
-                document.getElementById('loginScreen').classList.remove('hidden');
-                document.getElementById('dashboardScreen').classList.add('hidden');
-            }
-        });
-
-        function enterDashboard(email) {
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('dashboardScreen').classList.remove('hidden');
-            document.getElementById('adminEmail').textContent = email;
-        }
-
-        // --- [Tab 1] 報名管理資料讀取 ---
-        async function loadRegistrations() {
-            document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" class="text-center p-6 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>資料載入中...</td></tr>';
-            try {
-                const querySnapshot = await getDocs(query(collection(db, "registrations"), orderBy("agreements.timestamp", "desc")));
-                allRegistrations = [];
-                querySnapshot.forEach((doc) => {
-                    allRegistrations.push({ id: doc.id, ...doc.data() });
-                });
-                renderTable();
-            } catch (error) {
-                showToast("讀取報名資料失敗：" + error.message, true);
-            }
-        }
-
-        document.getElementById('refreshBtn').addEventListener('click', () => {
-            loadRegistrations();
-        });
-
-        // --- 整理匯出用的資料列 ---
-        function buildExportRows(records) {
-            return records.map(reg => {
-                const meta = getTeamMeta(reg);
-                const missing = getMissingItems(reg);
-                const dateStr = reg.agreements?.timestamp
-                    ? new Date(reg.agreements.timestamp.seconds ? reg.agreements.timestamp.seconds * 1000 : reg.agreements.timestamp).toLocaleString('zh-TW')
-                    : '未知';
-
-                return {
-                    '組別': reg.groupCategory || '未填寫',
-                    '學校': meta.school,
-                    '科系': meta.department,
-                    '代表人': meta.captainName,
-                    '作品名稱': reg.projectName || '未填寫',
-                    '作品連結 (YouTube)': reg.videoDelivery?.youtubeLink || '',
-                    'MP4 原檔連結': reg.files?.videoUrl || '',
-                    '簡報 PDF 連結': reg.files?.presentationUrl || '',
-                    '資料狀態': missing.length === 0 ? '資料完整' : `缺件 (${missing.length}項)`,
-                    '缺件明細': missing.length === 0 ? '無' : missing.join('、'),
-                    '報名信箱': reg.submitterEmail || '',
-                    '報名時間': dateStr
-                };
-            });
-        }
-
-        // --- 匯出 Excel (.xlsx) ---
-        function exportToExcel(records, fileLabel) {
-            if (!records || records.length === 0) {
-                showToast('目前篩選條件下沒有可匯出的資料', true);
-                return;
-            }
-            if (typeof XLSX === 'undefined') {
-                showToast('Excel 元件尚未載入完成，請稍後再試', true);
-                return;
-            }
-            const rows = buildExportRows(records);
-            const worksheet = XLSX.utils.json_to_sheet(rows);
-            worksheet['!cols'] = [
-                { wch: 14 }, { wch: 22 }, { wch: 22 }, { wch: 14 },
-                { wch: 28 }, { wch: 36 }, { wch: 36 }, { wch: 36 },
-                { wch: 14 }, { wch: 40 }, { wch: 26 }, { wch: 20 }
-            ];
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, fileLabel.slice(0, 31));
-            const today = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(workbook, `2050永續競賽報名名單_${fileLabel}_${today}.xlsx`);
-            showToast(`已匯出 Excel（${fileLabel}，共 ${records.length} 筆）`);
-        }
-
-        // --- 匯出 CSV (.csv，含 UTF-8 BOM 避免中文亂碼) ---
-        function exportToCSV(records, fileLabel) {
-            if (!records || records.length === 0) {
-                showToast('目前篩選條件下沒有可匯出的資料', true);
-                return;
-            }
-            const rows = buildExportRows(records);
-            const headers = Object.keys(rows[0]);
-            const escapeCsv = (val) => {
-                const str = String(val ?? '');
-                return `"${str.replace(/"/g, '""')}"`;
-            };
-            const csvLines = [
-                headers.map(escapeCsv).join(','),
-                ...rows.map(row => headers.map(h => escapeCsv(row[h])).join(','))
-            ];
-            const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
-            a.href = url;
-            a.download = `2050永續競賽報名名單_${fileLabel}_${today}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`已匯出 CSV（${fileLabel}，共 ${records.length} 筆）`);
-        }
-
-        document.getElementById('exportExcelBtn').addEventListener('click', () => {
-            exportToExcel(getFilteredRegistrations(), currentGroupFilter);
-        });
-
-        document.getElementById('exportCsvBtn').addEventListener('click', () => {
-            exportToCSV(getFilteredRegistrations(), currentGroupFilter);
-        });
-
-        // --- 刪除報名資料 Modal 控制 ---
-        function openDeleteConfirm(id) {
-            const reg = allRegistrations.find(r => r.id === id);
-            if (!reg) return;
-            const meta = getTeamMeta(reg);
-            pendingDeleteId = id;
-            document.getElementById('confirmDeleteDesc').innerHTML =
-                `即將刪除「<strong class="text-slate-800">${reg.projectName || '未命名作品'}</strong>」（${reg.groupCategory} / ${meta.school} / ${meta.captainName}）。<br>刪除後將無法復原，請確認此為重複或無效報名。`;
-            document.getElementById('confirmDeleteModal').classList.remove('hidden');
-        }
-
-        document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
-            pendingDeleteId = null;
-            document.getElementById('confirmDeleteModal').classList.add('hidden');
-        });
-
-        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-            if (!pendingDeleteId) return;
-            const btn = document.getElementById('confirmDeleteBtn');
-            btn.disabled = true;
-            btn.textContent = '刪除中...';
-            try {
-                await deleteDoc(doc(db, "registrations", pendingDeleteId));
-                allRegistrations = allRegistrations.filter(r => r.id !== pendingDeleteId);
-                document.getElementById('confirmDeleteModal').classList.add('hidden');
-                renderTable();
-                showToast('已成功刪除該筆報名資料');
-            } catch (error) {
-                showToast('刪除失敗：' + error.message, true);
-            } finally {
-                pendingDeleteId = null;
-                btn.disabled = false;
-                btn.textContent = '確認刪除';
-            }
-        });
-
-        // --- 檢查缺件邏輯 ---
-        function getMissingItems(proj) {
-            let missing = [];
-            const data = proj;
-            const files = proj.files || {};
-            if (!data.projectDetails?.description || !data.projectDetails?.targetAudience || !data.projectDetails?.coreMessage || !data.projectDetails?.cta) missing.push("企劃內容簡介與行銷設定");
-            if ((data.aiData?.typesUsed?.length || 0) < 2) missing.push("AI 技術勾選不足 2 類");
-            if ((data.aiData?.records?.length || 0) < 3) missing.push("AI 使用紀錄未填滿 3 組");
-            if (!data.videoDelivery?.length || !data.videoDelivery?.youtubeLink) missing.push("YouTube 連結與影片長度");
-            if (!files.videoUrl) missing.push("MP4 影音原始檔");
-            if (!files.presentationUrl) missing.push("15 頁作品介紹簡報 PDF");
-            if (!files.studentIdUrl) missing.push("全體隊員學生證/在學證明");
-            return missing;
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = '';
-
-            // 更新各組別統計數字
-            const collegeCount = allRegistrations.filter(r => r.groupCategory === '大專校院組').length;
-            const highSchoolCount = allRegistrations.filter(r => r.groupCategory === '高中職組').length;
-            document.getElementById('totalCount').textContent = allRegistrations.length;
-            document.getElementById('countAll').textContent = allRegistrations.length;
-            document.getElementById('countCollege').textContent = collegeCount;
-            document.getElementById('countHighSchool').textContent = highSchoolCount;
-
-            const filtered = getFilteredRegistrations();
-            document.getElementById('filteredCount').textContent = filtered.length;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="text-center p-8 text-slate-400">此組別目前尚無報名資料。</td></tr>';
-                return;
-            }
-
-            filtered.forEach(reg => {
-                const date = reg.agreements?.timestamp ? new Date(reg.agreements.timestamp.seconds ? reg.agreements.timestamp.seconds * 1000 : reg.agreements.timestamp).toLocaleDateString() : '未知';
-                const meta = getTeamMeta(reg);
-                
-                // 判斷缺件狀態
-                const missing = getMissingItems(reg);
-                let statusBadge = '';
-                if(missing.length === 0) {
-                    statusBadge = `<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-check-circle mr-1"></i>資料齊全</span>`;
-                } else {
-                    statusBadge = `<span class="bg-red-100 text-red-600 px-2 py-1 rounded text-xs font-bold shadow-sm"><i class="fa-solid fa-triangle-exclamation mr-1"></i>缺件 (${missing.length})</span>`;
-                }
-                
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
-                tr.innerHTML = `
-                    <td class="p-4 text-slate-500">${date}</td>
-                    <td class="p-4">${statusBadge}</td>
-                    <td class="p-4"><span class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs font-bold">${reg.groupCategory}</span></td>
-                    <td class="p-4 font-bold text-slate-800">${reg.projectName}</td>
-                    <td class="p-4">${meta.school} / ${meta.department} / ${meta.captainName}</td>
-                    <td class="p-4 text-center">
-                        <div class="inline-flex items-center gap-2">
-                            <button class="view-btn bg-emerald-50 text-emerald-600 border border-emerald-200 px-3 py-1 rounded-lg hover:bg-emerald-100 transition font-bold shadow-sm" data-id="${reg.id}">
-                                <i class="fa-solid fa-eye mr-1"></i>詳情
-                            </button>
-                            <button class="delete-reg-btn bg-red-50 text-red-600 border border-red-200 px-2.5 py-1 rounded-lg hover:bg-red-600 hover:text-white transition font-bold shadow-sm" data-id="${reg.id}" title="刪除此筆重複報名">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            document.querySelectorAll('.view-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => showDetail(e.currentTarget.getAttribute('data-id')));
-            });
-            document.querySelectorAll('.delete-reg-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => openDeleteConfirm(e.currentTarget.getAttribute('data-id')));
-            });
-        }
-
-        // 顯示報名資料詳情 (Modal)
-        function showDetail(id) {
-            const reg = allRegistrations.find(r => r.id === id);
-            if(!reg) return;
-
-            document.getElementById('modalProjName').textContent = reg.projectName;
-            
-            // 缺件警告區塊
-            const missing = getMissingItems(reg);
-            let missingWarning = '';
-            if (missing.length > 0) {
-                missingWarning = `
-                    <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 mb-4 shadow-sm">
-                        <h4 class="font-bold text-amber-900 mb-1 flex items-center"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i>系統提示：此作品資料尚未繳齊</h4>
-                        <ul class="text-xs text-amber-800 font-bold list-disc list-inside mt-2">
-                            ${missing.map(m => `<li>${m}</li>`).join('')}
-                        </ul>
-                    </div>
-                `;
-            }
-            
-            const membersHtml = (reg.team?.members || []).map(m => `<li class="mb-1"><span class="font-bold text-slate-700">${m.role}：</span>${m.name} <span class="text-slate-500">(${m.school} ${m.department})</span></li>`).join('');
-            const teachersHtml = (reg.team?.teachers || []).map(t => `<li class="mb-1">${t.name} <span class="text-slate-500">(${t.school})</span></li>`).join('');
-            
-            const aiHtml = (reg.aiData?.records || []).map((r, i) => `
-                <div class="mb-3 bg-slate-100 p-3 rounded-lg border border-slate-200">
-                    <strong class="text-slate-800">${i+1}. ${r.tool} <span class="text-xs text-blue-600 font-normal bg-blue-100 px-1 rounded ml-1">${r.type}</span></strong><br>
-                    <div class="mt-1"><span class="text-xs text-slate-500 font-bold">Prompt:</span> ${r.prompt}</div>
-                    <div class="mt-1"><span class="text-xs text-slate-500 font-bold">用途:</span> ${r.usage}</div>
-                </div>
-            `).join('');
-
-            const ytLink = normalizeUrl(reg.videoDelivery?.youtubeLink);
-            const vidUrl = normalizeUrl(reg.files?.videoUrl);
-            const idUrl = normalizeUrl(reg.files?.studentIdUrl);
-            const presentationUrl = normalizeUrl(reg.files?.presentationUrl);
-
-            const safeAttr = (url) => url.replace(/"/g, '&quot;');
-            const fileItems = [
-                { label: 'YouTube 作品連結', url: ytLink, icon: 'fa-brands fa-youtube text-red-500', btnClass: 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100' },
-                { label: 'MP4 影音原始檔', url: vidUrl, icon: 'fa-solid fa-film text-slate-700', btnClass: 'bg-slate-800 text-white border-slate-800 hover:bg-slate-700' },
-                { label: '15 頁作品介紹簡報 (PDF)', url: presentationUrl, icon: 'fa-regular fa-file-pdf text-blue-600', btnClass: 'bg-blue-50 text-blue-600 border-blue-200 hover:bg-blue-100' },
-                { label: '全體成員學生證 / 在學證明', url: idUrl, icon: 'fa-solid fa-id-card text-emerald-600', btnClass: 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200' }
-            ];
-
-            const filesStatusHtml = fileItems.map((item, idx) => {
-                if (item.url) {
-                    return `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200">
-                            <div class="min-w-0 flex-1">
-                                <div class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
-                                    <i class="${item.icon}"></i>
-                                    <span>${item.label}</span>
-                                    <span class="text-[11px] bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">已繳交</span>
-                                </div>
-                                <div class="text-xs text-slate-400 truncate mt-1" title="${safeAttr(item.url)}">${item.url}</div>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <a href="${safeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${item.btnClass}">
-                                    <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>開啟
-                                </a>
-                                <button type="button" class="copy-file-url-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 transition" data-idx="${idx}" title="複製連結">
-                                    <i class="fa-regular fa-copy"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }
-                return `
-                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-dashed border-slate-200">
-                        <div class="font-bold text-slate-400 text-xs flex items-center gap-1.5">
-                            <i class="${item.icon} opacity-40"></i>
-                            <span>${item.label}</span>
-                        </div>
-                        <span class="text-xs font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded">尚未上傳 / 未填寫</span>
-                    </div>
-                `;
-            }).join('');
-
-            document.getElementById('modalContent').innerHTML = `
-                ${missingWarning}
-                <div class="grid grid-cols-2 gap-4 mb-2">
-                    <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><strong class="block mb-1 text-slate-400 text-xs">參賽組別</strong><span class="font-bold text-blue-600">${reg.groupCategory}</span></div>
-                    <div class="bg-white border border-slate-200 p-3 rounded-xl shadow-sm"><strong class="block mb-1 text-slate-400 text-xs">隊長簽名</strong><span class="font-bold text-slate-700">${reg.agreements?.signature}</span></div>
-                </div>
-
-                <h4 class="font-bold text-slate-800 border-b-2 border-blue-100 pb-1 mt-4 mb-3">作品檔案與連結檢視</h4>
-                <div class="space-y-2 mb-4">${filesStatusHtml}</div>
-                
-                <h4 class="font-bold text-slate-800 border-b-2 border-emerald-100 pb-1 mt-4">團隊成員</h4>
-                <ul class="pl-2">${membersHtml}</ul>
-                
-                <h4 class="font-bold text-slate-800 border-b-2 border-blue-100 pb-1 mt-4">指導老師</h4>
-                <ul class="pl-2">${teachersHtml}</ul>
-
-                <h4 class="font-bold text-slate-800 border-b-2 border-amber-100 pb-1 mt-4">影音企劃內容</h4>
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <p class="mb-3"><strong>作品簡介：</strong><br>${reg.projectDetails?.description}</p>
-                    <p class="mb-2"><strong>目標受眾 (TA)：</strong>${reg.projectDetails?.targetAudience}</p>
-                    <p class="mb-2"><strong>核心訊息：</strong>${reg.projectDetails?.coreMessage}</p>
-                    <p><strong>行動呼籲 (CTA)：</strong>${reg.projectDetails?.cta}</p>
-                </div>
-
-                <h4 class="font-bold text-slate-800 border-b-2 border-purple-100 pb-1 mt-4">生成式 AI 使用紀錄</h4>
-                <p class="text-xs mb-3 font-bold text-purple-600">技術類型：${(reg.aiData?.typesUsed || []).join(', ')}</p>
-                ${aiHtml}
-            `;
-
-            document.querySelectorAll('.copy-file-url-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const idx = Number(e.currentTarget.getAttribute('data-idx'));
-                    const item = fileItems[idx];
-                    if (item) copyUrlToClipboard(item.url, item.label);
-                });
-            });
-
-            const renderFooterLink = (url, label, iconClass, activeClass) => {
-                if (url) {
-                    return `<a href="${safeAttr(url)}" target="_blank" rel="noopener noreferrer" class="${activeClass} px-4 py-2 rounded-lg font-bold text-sm transition shadow-sm"><i class="${iconClass} mr-1"></i> ${label}</a>`;
-                }
-                return `<button type="button" disabled class="bg-slate-100 text-slate-400 border border-slate-200 px-3.5 py-2 rounded-lg font-bold text-sm cursor-not-allowed" title="參賽團隊尚未上傳或填寫"><i class="${iconClass} mr-1 opacity-50"></i> ${label} (缺)</button>`;
-            };
-
-            document.getElementById('modalFooter').innerHTML = `
-                <button type="button" id="downloadSingleExcelBtn" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-2 rounded-lg font-bold text-sm hover:bg-emerald-100 transition shadow-sm"><i class="fa-solid fa-file-excel mr-1"></i> 匯出本隊 Excel</button>
-                ${renderFooterLink(idUrl, '檢視學生證', 'fa-solid fa-id-card', 'bg-slate-200 text-slate-700 hover:bg-slate-300')}
-                ${renderFooterLink(presentationUrl, '作品簡報', 'fa-regular fa-file-pdf', 'bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100')}
-                ${renderFooterLink(vidUrl, 'MP4 原檔', 'fa-solid fa-download', 'bg-slate-800 text-white hover:bg-slate-700')}
-                ${renderFooterLink(ytLink, 'YouTube', 'fa-brands fa-youtube', 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100')}
-            `;
-            document.getElementById('downloadSingleExcelBtn').addEventListener('click', () => {
-                exportToExcel([reg], `${reg.groupCategory}_${reg.projectName || '單隊資料'}`);
-            });
-
-            document.getElementById('detailModal').classList.remove('hidden');
-        }
-
-        // --- [Tab 2] 評審管理邏輯 ---
-        document.getElementById('addJudgeForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('judgeEmail').value;
-            const name = document.getElementById('judgeName').value;
-            const group = document.getElementById('judgeGroup').value;
-            
-            try {
-                await setDoc(doc(db, "judges", email), { email: email, name: name, group: group, addedAt: new Date() });
-                document.getElementById('addJudgeForm').reset();
-                alert("新增評審成功！");
-                loadJudges();
-            } catch (error) { alert("新增失敗: " + error.message); }
-        });
-
-        async function loadJudges() {
-            const tbody = document.getElementById('judgesTableBody');
-            tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>載入中...</td></tr>';
-            try {
-                const snap = await getDocs(collection(db, "judges"));
-                tbody.innerHTML = '';
-                snap.forEach(docSnap => {
-                    const data = docSnap.data();
-                    let groupBadge = `<span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs font-bold">全部組別</span>`;
-                    if(data.group === '大專校院組') groupBadge = `<span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold">大專校院組</span>`;
-                    if(data.group === '高中職組') groupBadge = `<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold">高中職組</span>`;
-
-                    tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-100">
-                            <td class="p-4 text-slate-600">${data.email}</td>
-                            <td class="p-4 font-bold text-slate-800">${data.name}</td>
-                            <td class="p-4">${groupBadge}</td>
-                            <td class="p-4 text-center">
-                                <button class="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded transition" onclick="deleteJudge('${data.email}')"><i class="fa-solid fa-trash"></i></button>
-                            </td>
-                        </tr>
-                    `;
-                });
-            } catch (e) { alert("讀取評審名單失敗"); }
-        }
-
-        window.deleteJudge = async function(email) {
-            if(!confirm(`確定移除評審權限：${email} 嗎？`)) return;
-            try { await deleteDoc(doc(db, "judges", email)); loadJudges(); } catch (e) { alert("刪除失敗"); }
-        };
-
-        // --- [Tab 3] 評分統計與排名邏輯 ---
-        window.setScoreGroupFilter = function(group) {
-            currentScoreGroupFilter = group;
-            document.querySelectorAll('.score-group-filter-btn').forEach(btn => {
-                if (btn.getAttribute('data-score-group') === group) {
-                    btn.className = 'score-group-filter-btn px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold bg-slate-800 text-white transition shadow-sm';
-                } else {
-                    btn.className = 'score-group-filter-btn px-3.5 py-1.5 rounded-lg text-xs md:text-sm font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-                }
-            });
-            renderRankingTable();
-        };
-
+// ... existing code ... -->
         function getFilteredRankData() {
             const list = currentScoreGroupFilter === '全部'
                 ? allRankData
                 : allRankData.filter(item => item.group === currentScoreGroupFilter);
-            return [...list].sort((a, b) => parseFloat(b.avg) - parseFloat(a.avg));
+            return [...list].sort((a, b) => {
+                // 已評分作品排在前面，尚未評分者排在最後
+                if (a.count === 0 && b.count === 0) return a.name.localeCompare(b.name, 'zh-TW');
+                if (a.count === 0) return 1;
+                if (b.count === 0) return -1;
+                const diff = parseFloat(b.avg) - parseFloat(a.avg);
+                if (diff !== 0) return diff;
+                return b.count - a.count;
+            });
         }
 
         async function loadScoresAndRank() {
             const tbody = document.getElementById('rankingTableBody');
-            tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>計算排名中...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>比對作品與計算排名中...</td></tr>';
             
             try {
-                const snap = await getDocs(collection(db, "scores"));
+                // 同步取得最新報名資料、評審名單與評分紀錄，確保比對完全一致
+                const [regSnap, judgeSnap, scoreSnap] = await Promise.all([
+                    getDocs(query(collection(db, "registrations"), orderBy("agreements.timestamp", "desc"))),
+                    getDocs(collection(db, "judges")),
+                    getDocs(collection(db, "scores"))
+                ]);
+
+                allRegistrations = [];
+                regSnap.forEach(d => allRegistrations.push({ id: d.id, ...d.data() }));
+
+                allJudges = [];
+                judgeSnap.forEach(d => allJudges.push({ email: d.id, ...d.data() }));
+
                 allScores = [];
-                snap.forEach(doc => allScores.push(doc.data()));
+                scoreSnap.forEach(d => allScores.push(d.data()));
             } catch(e) {
-                showToast("讀取評分紀錄失敗：" + e.message, true);
+                showToast("讀取評分與評審資料失敗：" + e.message, true);
                 return;
             }
             
+            // 建立報名作品索引（以正式報名文件 ID 為主，並建立作品名稱反查表以防舊 ID 造成重複）
+            const regById = {};
+            const regIdByName = {};
             const projectStats = {};
+
+            allRegistrations.forEach(reg => {
+                const meta = getTeamMeta(reg);
+                const cleanName = (reg.projectName || '未命名作品').trim();
+                regById[reg.id] = reg;
+                if (cleanName && !regIdByName[cleanName]) {
+                    regIdByName[cleanName] = reg.id;
+                }
+                projectStats[reg.id] = {
+                    id: reg.id,
+                    name: cleanName,
+                    group: reg.groupCategory || "未知",
+                    school: meta.school,
+                    department: meta.department,
+                    captainName: meta.captainName,
+                    scoresByJudge: {} // 以評審信箱去重，避免同一老師對同作品出現重複計分
+                };
+            });
+
+            // 將所有評分紀錄精準歸戶到唯一作品
             allScores.forEach(score => {
-                if(!projectStats[score.projectId]) {
-                    projectStats[score.projectId] = {
-                        count: 0, total: 0, c1: 0, c2: 0, c3: 0, c4: 0, c5: 0,
-                        name: score.projectName, group: "未知", school: "未填寫", department: "未填寫", captainName: "未填寫",
-                        scores: []
-                    };
+                const rawPid = String(score.projectId || '').trim();
+                const cleanScoreName = String(score.projectName || '').trim();
+
+                let canonicalId = null;
+                if (rawPid && regById[rawPid]) {
+                    canonicalId = rawPid;
+                } else if (cleanScoreName && regIdByName[cleanScoreName]) {
+                    // 若原 ID 已異動，透過作品名稱歸戶至現有作品，避免重複列出現
+                    canonicalId = regIdByName[cleanScoreName];
+                } else {
+                    // 已刪除的舊作品仍以名稱或 ID 合併去重，不重複產生多列
+                    canonicalId = cleanScoreName ? `archived_${cleanScoreName}` : `archived_${rawPid}`;
+                    if (!projectStats[canonicalId]) {
+                        projectStats[canonicalId] = {
+                            id: canonicalId,
+                            name: cleanScoreName || '未命名作品 (已移除報名)',
+                            group: "未知",
+                            school: "未填寫",
+                            department: "未填寫",
+                            captainName: "未填寫",
+                            scoresByJudge: {}
+                        };
+                    }
                 }
-                const st = projectStats[score.projectId];
-                st.count++;
-                st.total += Number(score.totalScore) || 0;
-                st.c1 += Number(score.c1) || 0;
-                st.c2 += Number(score.c2) || 0;
-                st.c3 += Number(score.c3) || 0;
-                st.c4 += Number(score.c4) || 0;
-                st.c5 += Number(score.c5) || 0;
-                st.scores.push(score);
+
+                const judgeKey = String(score.judgeEmail || score.judgeName || 'unknown').toLowerCase().trim();
+                const existing = projectStats[canonicalId].scoresByJudge[judgeKey];
+                const newTime = score.updatedAt?.seconds ? score.updatedAt.seconds * 1000 : new Date(score.updatedAt || 0).getTime();
+                const oldTime = existing?.updatedAt?.seconds ? existing.updatedAt.seconds * 1000 : new Date(existing?.updatedAt || 0).getTime();
+
+                // 同一位評審對同一作品僅保留最新一次評分
+                if (!existing || newTime >= oldTime) {
+                    projectStats[canonicalId].scoresByJudge[judgeKey] = score;
+                }
             });
 
-            Object.keys(projectStats).forEach(pid => {
-                const reg = allRegistrations.find(r => r.id === pid);
-                if(reg) {
-                    const meta = getTeamMeta(reg);
-                    projectStats[pid].group = reg.groupCategory || "未知";
-                    projectStats[pid].school = meta.school;
-                    projectStats[pid].department = meta.department;
-                    projectStats[pid].captainName = meta.captainName;
-                }
-            });
+            // 計算每件作品的平均分數與未評分老師名單
+            allRankData = Object.values(projectStats).map(stat => {
+                const uniqueScores = Object.values(stat.scoresByJudge);
+                const count = uniqueScores.length;
 
-            allRankData = Object.keys(projectStats).map(id => {
-                const stat = projectStats[id];
-                return { 
-                    id,
+                let total = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, c5 = 0;
+                const scoredEmailSet = new Set();
+
+                uniqueScores.forEach(s => {
+                    total += Number(s.totalScore) || 0;
+                    c1 += Number(s.c1) || 0;
+                    c2 += Number(s.c2) || 0;
+                    c3 += Number(s.c3) || 0;
+                    c4 += Number(s.c4) || 0;
+                    c5 += Number(s.c5) || 0;
+                    if (s.judgeEmail) scoredEmailSet.add(s.judgeEmail.toLowerCase().trim());
+                });
+
+                // 篩選出負責該組別的評審老師
+                const assignedJudges = allJudges.filter(j => j.group === '全部' || j.group === stat.group);
+                const unscoredJudges = assignedJudges.filter(j => !scoredEmailSet.has((j.email || '').toLowerCase().trim()));
+                const assignedCount = assignedJudges.length;
+                const isProvisional = assignedCount > 0 ? unscoredJudges.length > 0 : count === 0;
+
+                return {
+                    id: stat.id,
                     name: stat.name,
                     group: stat.group,
                     school: stat.school,
                     department: stat.department,
                     captainName: stat.captainName,
-                    count: stat.count,
-                    avgC1: (stat.c1 / stat.count).toFixed(2),
-                    avgC2: (stat.c2 / stat.count).toFixed(2),
-                    avgC3: (stat.c3 / stat.count).toFixed(2),
-                    avgC4: (stat.c4 / stat.count).toFixed(2),
-                    avgC5: (stat.c5 / stat.count).toFixed(2),
-                    avg: (stat.total / stat.count).toFixed(2),
-                    detailScores: stat.scores 
+                    count: count,
+                    assignedCount: assignedCount,
+                    unscoredJudges: unscoredJudges,
+                    isProvisional: isProvisional,
+                    avgC1: count > 0 ? (c1 / count).toFixed(2) : '-',
+                    avgC2: count > 0 ? (c2 / count).toFixed(2) : '-',
+                    avgC3: count > 0 ? (c3 / count).toFixed(2) : '-',
+                    avgC4: count > 0 ? (c4 / count).toFixed(2) : '-',
+                    avgC5: count > 0 ? (c5 / count).toFixed(2) : '-',
+                    avg: count > 0 ? (total / count).toFixed(2) : '-',
+                    detailScores: uniqueScores
                 };
             });
 
-            allRankData.sort((a, b) => parseFloat(b.avg) - parseFloat(a.avg));
             renderRankingTable();
         }
 
@@ -944,19 +490,63 @@
             document.getElementById('scoreCountHighSchool').textContent = highSchoolCount;
 
             const rankArray = getFilteredRankData();
-            document.getElementById('scoredProjectsCount').textContent = rankArray.length;
+            const scoredCount = rankArray.filter(r => r.count > 0).length;
+            const incompleteProjects = rankArray.filter(r => r.unscoredJudges.length > 0);
+            document.getElementById('scoredProjectsCount').textContent = `${scoredCount} / ${rankArray.length}`;
+
+            // 更新頂部暫定排行警告橫幅
+            const provisionalBanner = document.getElementById('provisionalRankingBanner');
+            if (incompleteProjects.length > 0) {
+                provisionalBanner.classList.remove('hidden');
+                document.getElementById('provisionalRankingText').textContent =
+                    `目前排行僅為暫定結果：此組別尚有 ${incompleteProjects.length} 件作品仍有評審老師未完成評分，待所有評審評分完畢後即為最終名次。`;
+            } else {
+                provisionalBanner.classList.add('hidden');
+            }
 
             tbody.innerHTML = '';
             if(rankArray.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">此組別目前尚無任何評分紀錄。</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">此組別目前尚無作品資料。</td></tr>';
                 return;
             }
 
-            rankArray.forEach((r, idx) => {
-                let badge = `<span class="text-slate-400 font-bold bg-slate-100 px-2 py-1 rounded">第 ${idx+1} 名</span>`;
-                if(idx === 0) badge = `<span class="text-amber-600 font-bold bg-amber-100 border border-amber-200 px-3 py-1 rounded-full shadow-sm"><i class="fa-solid fa-crown mr-1"></i> 第 1 名</span>`;
-                else if(idx === 1) badge = `<span class="text-slate-600 font-bold bg-slate-200 border border-slate-300 px-3 py-1 rounded-full shadow-sm">第 2 名</span>`;
-                else if(idx === 2) badge = `<span class="text-orange-700 font-bold bg-orange-100 border border-orange-200 px-3 py-1 rounded-full shadow-sm">第 3 名</span>`;
+            let currentRank = 0;
+            rankArray.forEach((r) => {
+                let badge = '';
+                if (r.count === 0) {
+                    badge = `<span class="text-slate-400 font-bold bg-slate-100 px-2.5 py-1 rounded text-xs">尚未評分</span>`;
+                } else {
+                    currentRank++;
+                    const provisionalTag = r.isProvisional
+                        ? `<span class="ml-1 text-[10px] font-black bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded">暫定</span>`
+                        : '';
+                    if(currentRank === 1) badge = `<span class="text-amber-600 font-bold bg-amber-100 border border-amber-200 px-3 py-1 rounded-full shadow-sm"><i class="fa-solid fa-crown mr-1"></i>第 1 名</span>${provisionalTag}`;
+                    else if(currentRank === 2) badge = `<span class="text-slate-600 font-bold bg-slate-200 border border-slate-300 px-3 py-1 rounded-full shadow-sm">第 2 名</span>${provisionalTag}`;
+                    else if(currentRank === 3) badge = `<span class="text-orange-700 font-bold bg-orange-100 border border-orange-200 px-3 py-1 rounded-full shadow-sm">第 3 名</span>${provisionalTag}`;
+                    else badge = `<span class="text-slate-500 font-bold bg-slate-100 px-2.5 py-1 rounded">第 ${currentRank} 名</span>${provisionalTag}`;
+                }
+
+                // 評分進度與未評分老師提醒
+                let progressHtml = '';
+                if (r.assignedCount === 0) {
+                    progressHtml = `<span class="bg-slate-100 text-slate-500 px-2 py-1 rounded text-xs font-bold">${r.count} 位已評 (未指派組別評審)</span>`;
+                } else if (r.unscoredJudges.length === 0) {
+                    progressHtml = `<span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded text-xs font-bold"><i class="fa-solid fa-circle-check mr-1"></i>評分完成 (${r.count}/${r.assignedCount} 位)</span>`;
+                } else {
+                    const missingNames = r.unscoredJudges.map(j => j.name || j.email).join('、');
+                    progressHtml = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded text-xs font-bold" title="未評分老師：${missingNames}">
+                                <i class="fa-solid fa-hourglass-half mr-1"></i>尚有 ${r.unscoredJudges.length} 位老師未評分 (${r.count}/${r.assignedCount})
+                            </span>
+                            <span class="text-[11px] text-amber-700 mt-1 max-w-[200px] truncate" title="未評分：${missingNames}">待評：${missingNames}</span>
+                        </div>
+                    `;
+                }
+
+                const avgHtml = r.count > 0
+                    ? `<span class="font-black text-emerald-600 text-xl">${r.avg}</span>`
+                    : `<span class="font-bold text-slate-300 text-base">--</span>`;
 
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 border-b border-slate-100";
@@ -965,8 +555,8 @@
                     <td class="p-4 font-bold text-slate-800">${r.name}</td>
                     <td class="p-4 text-sm"><span class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs font-bold">${r.group}</span></td>
                     <td class="p-4 text-sm text-slate-600">${r.school} / ${r.captainName}</td>
-                    <td class="p-4 text-center"><span class="bg-slate-100 px-2 py-1 rounded font-bold">${r.count} 人</span></td>
-                    <td class="p-4 text-right font-black text-emerald-600 text-xl">${r.avg}</td>
+                    <td class="p-4 text-center">${progressHtml}</td>
+                    <td class="p-4 text-right">${avgHtml}</td>
                     <td class="p-4 text-center">
                         <button class="view-score-btn text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 border border-blue-200 px-3 py-1 rounded-lg font-bold text-sm transition" data-pid="${r.id}">
                             檢視明細
@@ -987,116 +577,66 @@
 
         // --- 整理總成績排行與評審明細匯出資料 ---
         function buildScoreSummaryRows(rankArray) {
-            return rankArray.map((r, idx) => ({
-                '排名': idx + 1,
-                '組別': r.group,
-                '作品名稱': r.name,
-                '學校': r.school,
-                '科系': r.department,
-                '代表人': r.captainName,
-                '已評評審數': r.count,
-                '主題符合度平均 (20%)': Number(r.avgC1),
-                '行銷溝通平均 (20%)': Number(r.avgC2),
-                '行銷創意平均 (15%)': Number(r.avgC3),
-                '影音剪輯平均 (20%)': Number(r.avgC4),
-                'AI創新度平均 (25%)': Number(r.avgC5),
-                '平均總分 (100%)': Number(r.avg)
-            }));
-        }
+            let currentRank = 0;
+            return rankArray.map((r) => {
+                let rankLabel = '尚未評分';
+                if (r.count > 0) {
+                    currentRank++;
+                    rankLabel = r.isProvisional ? `${currentRank} (暫定)` : currentRank;
+                }
+                const statusLabel = r.assignedCount === 0
+                    ? '未指派評審'
+                    : (r.unscoredJudges.length === 0 ? '評分完成' : `暫定(尚有${r.unscoredJudges.length}位老師未評分)`);
+                const unscoredNames = r.unscoredJudges.map(j => j.name || j.email).join('、') || '無';
 
-        function buildScoreDetailRows(rankArray) {
-            const rows = [];
-            rankArray.forEach((r, idx) => {
-                r.detailScores.forEach(s => {
-                    rows.push({
-                        '總排名': idx + 1,
-                        '組別': r.group,
-                        '作品名稱': r.name,
-                        '學校': r.school,
-                        '代表人': r.captainName,
-                        '評審老師': s.judgeName || '',
-                        '評審信箱': s.judgeEmail || '',
-                        '主題符合度 (20)': Number(s.c1) || 0,
-                        '行銷溝通 (20)': Number(s.c2) || 0,
-                        '行銷創意 (15)': Number(s.c3) || 0,
-                        '影音剪輯 (20)': Number(s.c4) || 0,
-                        'AI創新度 (25)': Number(s.c5) || 0,
-                        '評審給分總計': Number(s.totalScore) || 0,
-                        '評審評語': s.comment || ''
-                    });
-                });
+                return {
+                    '排名': rankLabel,
+                    '評分狀態': statusLabel,
+                    '組別': r.group,
+                    '作品名稱': r.name,
+                    '學校': r.school,
+                    '科系': r.department,
+                    '代表人': r.captainName,
+                    '已評評審數': r.count,
+                    '應評評審數': r.assignedCount,
+                    '未評分評審': unscoredNames,
+                    '主題符合度平均 (20%)': r.count > 0 ? Number(r.avgC1) : '',
+                    '行銷溝通平均 (20%)': r.count > 0 ? Number(r.avgC2) : '',
+                    '行銷創意平均 (15%)': r.count > 0 ? Number(r.avgC3) : '',
+                    '影音剪輯平均 (20%)': r.count > 0 ? Number(r.avgC4) : '',
+                    'AI創新度平均 (25%)': r.count > 0 ? Number(r.avgC5) : '',
+                    '平均總分 (100%)': r.count > 0 ? Number(r.avg) : ''
+                };
             });
-            return rows;
         }
-
-        function exportScoresToExcel() {
-            const rankArray = getFilteredRankData();
-            if (rankArray.length === 0) {
-                showToast('目前篩選條件下沒有可匯出的成績資料', true);
-                return;
-            }
-            if (typeof XLSX === 'undefined') {
-                showToast('Excel 元件尚未載入完成，請稍後再試', true);
-                return;
-            }
-            const summaryRows = buildScoreSummaryRows(rankArray);
-            const detailRows = buildScoreDetailRows(rankArray);
-
-            const wb = XLSX.utils.book_new();
-            const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
-            wsSummary['!cols'] = [
-                { wch: 8 }, { wch: 14 }, { wch: 28 }, { wch: 22 }, { wch: 20 }, { wch: 14 },
-                { wch: 12 }, { wch: 20 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 16 }
-            ];
-            XLSX.utils.book_append_sheet(wb, wsSummary, '總成績排行');
-
-            const wsDetail = XLSX.utils.json_to_sheet(detailRows);
-            wsDetail['!cols'] = [
-                { wch: 8 }, { wch: 14 }, { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 16 },
-                { wch: 26 }, { wch: 15 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 40 }
-            ];
-            XLSX.utils.book_append_sheet(wb, wsDetail, '各評審評分明細');
-
-            const today = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(wb, `2050永續競賽總成績報表_${currentScoreGroupFilter}_${today}.xlsx`);
-            showToast(`已匯出總成績 Excel（${currentScoreGroupFilter}，共 ${rankArray.length} 隊）`);
-        }
-
-        function exportScoresToCSV() {
-            const rankArray = getFilteredRankData();
-            if (rankArray.length === 0) {
-                showToast('目前篩選條件下沒有可匯出的成績資料', true);
-                return;
-            }
-            const rows = buildScoreSummaryRows(rankArray);
-            const headers = Object.keys(rows[0]);
-            const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-            const csvLines = [
-                headers.map(escapeCsv).join(','),
-                ...rows.map(row => headers.map(h => escapeCsv(row[h])).join(','))
-            ];
-            const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
-            a.href = url;
-            a.download = `2050永續競賽總成績報表_${currentScoreGroupFilter}_${today}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`已匯出總成績 CSV（${currentScoreGroupFilter}，共 ${rankArray.length} 隊）`);
-        }
-
-        document.getElementById('exportScoreExcelBtn').addEventListener('click', exportScoresToExcel);
-        document.getElementById('exportScoreCsvBtn').addEventListener('click', exportScoresToCSV);
-        document.getElementById('refreshScoresBtn').addEventListener('click', loadScoresAndRank);
-
+// ... existing code ... -->
         // 顯示各評審評分明細 (Modal)
         function showScoreDetail(rankData) {
             document.getElementById('scoreModalProjName').textContent = rankData.name;
+            const noticeEl = document.getElementById('scoreModalUnscoredNotice');
+            if (rankData.unscoredJudges && rankData.unscoredJudges.length > 0) {
+                const missingNames = rankData.unscoredJudges.map(j => `${j.name || '未命名'} (${j.email})`).join('、');
+                noticeEl.className = 'mb-4 bg-amber-50 border border-amber-200 text-amber-900 p-3.5 rounded-xl text-xs md:text-sm font-bold flex items-start gap-2.5';
+                noticeEl.innerHTML = `
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500 text-base mt-0.5"></i>
+                    <div>
+                        <div>尚有 ${rankData.unscoredJudges.length} 位負責評審尚未完成此作品評分（目前為暫定平均分）：</div>
+                        <div class="text-amber-700 font-medium mt-1">${missingNames}</div>
+                    </div>
+                `;
+            } else {
+                noticeEl.className = 'hidden mb-4';
+                noticeEl.innerHTML = '';
+            }
+
             const tbody = document.getElementById('scoreModalContent');
             tbody.innerHTML = '';
+
+            if (!rankData.detailScores || rankData.detailScores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400 border border-slate-200">目前尚無任何評審老師對此作品給分。</td></tr>';
+                document.getElementById('scoreDetailModal').classList.remove('hidden');
+                return;
+            }
             
             rankData.detailScores.forEach(s => {
                 tbody.innerHTML += `
