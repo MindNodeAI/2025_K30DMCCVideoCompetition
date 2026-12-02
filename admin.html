@@ -377,11 +377,21 @@
         }
 
         function getTeamMeta(reg) {
-            const firstMember = Array.isArray(reg.team?.members) && reg.team.members.length > 0 ? reg.team.members[0] : {};
+            const members = Array.isArray(reg.team?.members) ? reg.team.members : [];
+            const firstMember = members.length > 0 ? members[0] : {};
+            const otherMembers = members.slice(1).map(m => {
+                const schoolDept = [m.school, m.department].filter(Boolean).join(' ');
+                return schoolDept ? `${m.name || '未填寫'} (${schoolDept})` : (m.name || '未填寫');
+            });
+            const teachers = Array.isArray(reg.team?.teachers)
+                ? reg.team.teachers.map(t => t.school ? `${t.name || '未填寫'} (${t.school})` : (t.name || '未填寫'))
+                : [];
             return {
                 school: reg.team?.school || firstMember.school || '未填寫',
                 department: reg.team?.department || firstMember.department || '未填寫',
-                captainName: reg.team?.captainName || firstMember.name || '未填寫'
+                captainName: reg.team?.captainName || firstMember.name || '未填寫',
+                membersText: otherMembers.length > 0 ? otherMembers.join('、') : '無',
+                teachersText: teachers.length > 0 ? teachers.join('、') : '未填寫'
             };
         }
 
@@ -754,6 +764,8 @@
                     '學校': meta.school,
                     '科系': meta.department,
                     '代表人': meta.captainName,
+                    '組員': meta.membersText,
+                    '指導老師': meta.teachersText,
                     '作品名稱': reg.projectName || '未命名',
                     '作品連結 (YouTube)': normalizeUrl(reg.videoDelivery?.youtubeLink) || '未填寫',
                     'MP4 原檔連結': normalizeUrl(reg.files?.videoUrl) || '未上傳',
@@ -938,6 +950,8 @@
                     school: meta.school,
                     department: meta.department,
                     captainName: meta.captainName,
+                    membersText: meta.membersText,
+                    teachersText: meta.teachersText,
                     scoresByJudge: {}
                 };
             });
@@ -961,6 +975,8 @@
                             school: "未填寫",
                             department: "未填寫",
                             captainName: "未填寫",
+                            membersText: "無",
+                            teachersText: "未填寫",
                             scoresByJudge: {}
                         };
                     }
@@ -1005,6 +1021,8 @@
                     school: stat.school,
                     department: stat.department,
                     captainName: stat.captainName,
+                    membersText: stat.membersText || '無',
+                    teachersText: stat.teachersText || '未填寫',
                     count: count,
                     assignedCount: assignedCount,
                     unscoredJudges: unscoredJudges,
@@ -1136,6 +1154,8 @@
                     '學校': r.school,
                     '科系': r.department,
                     '代表人': r.captainName,
+                    '組員': r.membersText || '無',
+                    '指導老師': r.teachersText || '未填寫',
                     '已評評審數': r.count,
                     '應評評審數': r.assignedCount,
                     '未評分評審': unscoredNames,
