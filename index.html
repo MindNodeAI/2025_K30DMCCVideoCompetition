@@ -47,21 +47,21 @@
         .bg-grid-light {
             background-size: 40px 40px;
             background-image: 
-                linear-gradient(to right, rgba(16, 185, 129, 0.05) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+                linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
         }
 
         /* 淺色毛玻璃卡片 */
         .glass-card {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 0 10px 40px -10px rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 40px -10px rgba(16, 185, 129, 0.12);
         }
 
         .hover-lift { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-        .hover-lift:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.2); }
+        .hover-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.18); }
 
         /* 標題底線動畫 */
         .hover-underline { position: relative; }
@@ -79,75 +79,499 @@
 </head>
 <body class="antialiased leading-relaxed">
 
-    <header class="fixed w-full z-50 glass-card border-b-0">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
+    <!-- 頂部導覽列 -->
+    <header class="fixed w-full z-50 glass-card border-b border-emerald-100/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-3">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-eco-green to-eco-blue flex items-center justify-center shadow-lg shadow-eco-green/30">
                     <i class="fa-solid fa-leaf text-white text-lg"></i>
                 </div>
-                <div class="font-black text-xl tracking-wider text-eco-dark">
+                <div class="font-black text-lg sm:text-xl tracking-wider text-eco-dark">
                     2050 <span class="text-eco-green">永續生活</span>
                 </div>
-            </div>
+            </a>
             
-            <nav class="hidden lg:flex space-x-8 text-sm font-bold tracking-wide">
+            <nav class="hidden lg:flex items-center space-x-7 text-sm font-bold tracking-wide">
+                <a href="#winners" class="text-amber-600 hover:text-amber-700 hover-underline transition flex items-center">
+                    <i class="fa-solid fa-trophy mr-1.5"></i>得獎公告
+                </a>
                 <a href="#about" class="text-slate-600 hover:text-eco-green hover-underline transition">宗旨與主題</a>
                 <a href="#rules" class="text-slate-600 hover:text-eco-green hover-underline transition">參賽辦法</a>
                 <a href="#scoring" class="text-slate-600 hover:text-eco-green hover-underline transition">評分標準</a>
                 <a href="#prizes" class="text-slate-600 hover:text-eco-green hover-underline transition">比賽獎勵</a>
             </nav>
 
-            <a href="#portals" class="hidden md:inline-flex items-center justify-center px-6 py-2.5 text-sm font-bold text-white bg-eco-green hover:bg-eco-dark rounded-full transition-all duration-300 shadow-lg shadow-eco-green/30">
-                前往系統入口 <i class="fa-solid fa-arrow-down ml-2"></i>
-            </a>
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <a href="#winners" class="inline-flex items-center justify-center px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-full transition-all duration-300 shadow-md shadow-amber-500/25">
+                    <i class="fa-solid fa-crown mr-1.5"></i> 得獎名單
+                </a>
+                <a href="#portals" class="hidden md:inline-flex items-center justify-center px-5 py-2.5 text-sm font-bold text-white bg-eco-green hover:bg-eco-dark rounded-full transition-all duration-300 shadow-md shadow-eco-green/25">
+                    系統入口 <i class="fa-solid fa-arrow-down ml-1.5"></i>
+                </a>
+            </div>
         </div>
     </header>
 
     <main>
-        <section class="relative min-h-[95vh] flex items-center justify-center pt-20 overflow-hidden bg-eco-light">
+        <!-- Hero 主視覺區 -->
+        <section class="relative min-h-[88vh] flex items-center justify-center pt-28 pb-16 overflow-hidden bg-eco-light">
             <div class="absolute inset-0 bg-grid-light z-0"></div>
             
-            <!-- 動態背景光暈 (Blobs) -->
-            <div class="absolute top-0 -left-4 w-72 h-72 bg-eco-green rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-0"></div>
-            <div class="absolute top-0 -right-4 w-72 h-72 bg-eco-blue rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000 z-0"></div>
-            <div class="absolute -bottom-8 left-20 w-72 h-72 bg-emerald-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000 z-0"></div>
+            <!-- 動態背景光暈 -->
+            <div class="absolute top-10 -left-10 w-72 h-72 bg-eco-green rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-0"></div>
+            <div class="absolute top-10 -right-10 w-72 h-72 bg-eco-blue rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-0"></div>
+            <div class="absolute -bottom-10 left-1/3 w-72 h-72 bg-emerald-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob z-0"></div>
 
             <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
-                <div class="inline-flex items-center space-x-2 bg-white/60 backdrop-blur border border-emerald-200 px-5 py-2 rounded-full text-eco-dark text-xs md:text-sm font-bold tracking-widest mb-8 shadow-sm">
-                    <i class="fa-solid fa-seedling text-eco-green"></i>
-                    <span>全國大專校院暨高中職短影音行銷競賽</span>
+                <!-- 得獎公告快訊徽章 -->
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 bg-amber-50 border border-amber-300 px-5 py-2 rounded-full text-amber-800 text-xs sm:text-sm font-black tracking-wide mb-6 shadow-sm">
+                    <span class="bg-amber-500 text-white px-2.5 py-0.5 rounded-full text-xs">NEW</span>
+                    <span>2026.12.07 大專校院組暨高中職組「得獎名單」正式公告！</span>
+                </div>
+
+                <div class="block mb-5">
+                    <span class="inline-flex items-center space-x-2 bg-white/75 backdrop-blur border border-emerald-200 px-4 py-1.5 rounded-full text-eco-dark text-xs md:text-sm font-bold tracking-widest shadow-sm">
+                        <i class="fa-solid fa-seedling text-eco-green"></i>
+                        <span>全國大專校院暨高中職短影音行銷競賽</span>
+                    </span>
                 </div>
                 
-                <h1 class="text-5xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight tracking-tight text-slate-800">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight tracking-tight text-slate-800">
                     <span class="block mb-2">2050 永續生活願景</span>
-                    <span class="block text-3xl md:text-5xl mt-4 text-transparent bg-clip-text bg-gradient-to-r from-eco-green to-eco-blue">
+                    <span class="block text-2xl sm:text-3xl md:text-5xl mt-3 text-transparent bg-clip-text bg-gradient-to-r from-eco-green to-eco-blue">
                         永續行動 × 生成式 AI × 短影音
                     </span>
                 </h1>
                 
-                <p class="text-base md:text-lg text-slate-600 mb-10 max-w-3xl mx-auto font-medium leading-loose text-justify md:text-center">
+                <p class="text-sm sm:text-base md:text-lg text-slate-600 mb-10 max-w-3xl mx-auto font-medium leading-loose text-justify md:text-center">
                     在全球重視永續發展的趨勢下，生成式 AI 技術的快速發展，讓影像創作具備更強大的表達與傳播能力。本競賽鼓勵青年世代從日常生活出發，運用 AI 工具呈現 2050 年的未來願景或永續行動，提升社會大眾的關注與實踐意願。
                 </p>
                 
-                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6">
-                    <a href="#portals" class="w-full sm:w-auto px-8 py-4 bg-eco-green text-white font-black text-lg rounded-2xl hover:bg-eco-dark hover:-translate-y-1 transition-all duration-300 shadow-xl shadow-eco-green/30 flex items-center justify-center">
-                        <i class="fa-solid fa-pen-to-square mr-2"></i> 立即報名參賽
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                    <a href="#winners" class="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-base sm:text-lg rounded-2xl hover:from-amber-600 hover:to-orange-600 hover:-translate-y-1 transition-all duration-300 shadow-xl shadow-amber-500/30 flex items-center justify-center">
+                        <i class="fa-solid fa-trophy mr-2"></i> 查看最新得獎名單
                     </a>
-                    <a href="#about" class="w-full sm:w-auto px-8 py-4 bg-white text-slate-700 border border-slate-200 font-bold text-lg rounded-2xl hover:bg-slate-50 hover:-translate-y-1 transition-all duration-300 shadow-sm flex items-center justify-center">
+                    <a href="#about" class="w-full sm:w-auto px-8 py-4 bg-white text-slate-700 border border-slate-200 font-bold text-base sm:text-lg rounded-2xl hover:bg-slate-50 hover:-translate-y-1 transition-all duration-300 shadow-sm flex items-center justify-center">
                         <i class="fa-solid fa-file-lines mr-2"></i> 詳閱競賽簡章
                     </a>
                 </div>
             </div>
-            
-            <!-- 往下滾動提示 -->
-            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-eco-green">
-                <i class="fa-solid fa-chevron-down text-2xl"></i>
+        </section>
+
+        <!-- 得獎公告專區 -->
+        <section id="winners" class="py-20 sm:py-24 relative z-10 bg-gradient-to-b from-white via-emerald-50/40 to-white border-y border-emerald-100">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6">
+                
+                <!-- 區塊標題 -->
+                <div class="text-center mb-10">
+                    <span class="inline-flex items-center gap-1.5 text-amber-600 font-black tracking-widest text-xs sm:text-sm bg-amber-50 border border-amber-200 px-4 py-1.5 rounded-full mb-4">
+                        <i class="fa-solid fa-crown"></i> WINNERS ANNOUNCEMENT · 公告日期 2026.12.07
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-800 mb-3">得獎名單公告</h2>
+                    <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+                        恭喜所有獲獎隊伍！感謝全國大專校院與高中職同學的熱情參與，共同以生成式 AI 描繪 2050 永續生活願景。
+                    </p>
+                </div>
+
+                <!-- 組別切換分頁按鈕 -->
+                <div class="flex justify-center mb-10">
+                    <div class="inline-flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner w-full sm:w-auto">
+                        <button type="button" id="tabBtnCollege" onclick="switchWinnerTab('college')" class="flex-1 sm:flex-none px-5 sm:px-8 py-3 rounded-xl font-black text-sm sm:text-base transition-all duration-200 bg-eco-green text-white shadow-md">
+                            <i class="fa-solid fa-graduation-cap mr-2"></i>大專校院組
+                        </button>
+                        <button type="button" id="tabBtnHighschool" onclick="switchWinnerTab('highschool')" class="flex-1 sm:flex-none px-5 sm:px-8 py-3 rounded-xl font-black text-sm sm:text-base transition-all duration-200 text-slate-600 hover:text-eco-dark">
+                            <i class="fa-solid fa-school mr-2"></i>高中職組
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== 大專校院組名單 ==================== -->
+                <div id="winnersCollege" class="space-y-8">
+                    <!-- 前三名卡片 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 第一名 -->
+                        <div class="bg-gradient-to-b from-amber-50 to-white border-2 border-amber-300 rounded-3xl p-6 sm:p-7 shadow-lg shadow-amber-100/70 relative flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="inline-flex items-center gap-1.5 bg-amber-500 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                                        <i class="fa-solid fa-trophy"></i> 第一名
+                                    </span>
+                                    <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">大專校院組</span>
+                                </div>
+                                <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-4 leading-snug">《紅花布袋》</h3>
+                            </div>
+                            <div class="pt-4 border-t border-amber-200/70 space-y-1.5 text-sm">
+                                <div class="font-bold text-slate-700"><i class="fa-solid fa-building-columns text-amber-500 w-5"></i>銘傳大學 · 廣告暨策略行銷學系</div>
+                                <div class="text-slate-600"><i class="fa-solid fa-user text-amber-500 w-5"></i>陳氏〇英</div>
+                            </div>
+                        </div>
+
+                        <!-- 第二名 -->
+                        <div class="bg-gradient-to-b from-slate-50 to-white border-2 border-slate-300 rounded-3xl p-6 sm:p-7 shadow-md relative flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="inline-flex items-center gap-1.5 bg-slate-600 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                                        <i class="fa-solid fa-medal"></i> 第二名
+                                    </span>
+                                    <span class="text-xs font-bold text-slate-600 bg-slate-200/80 px-2.5 py-1 rounded-lg">大專校院組</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-4 leading-snug">《2050 永續生活：機票居然是用「環保積分」換的？》</h3>
+                            </div>
+                            <div class="pt-4 border-t border-slate-200 space-y-1.5 text-sm">
+                                <div class="font-bold text-slate-700"><i class="fa-solid fa-building-columns text-slate-500 w-5"></i>龍華科技大學 · 數位行銷暨跨境商務系</div>
+                                <div class="text-slate-600"><i class="fa-solid fa-user text-slate-500 w-5"></i>阮〇協</div>
+                            </div>
+                        </div>
+
+                        <!-- 第三名 -->
+                        <div class="bg-gradient-to-b from-orange-50 to-white border-2 border-orange-200 rounded-3xl p-6 sm:p-7 shadow-md relative flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="inline-flex items-center gap-1.5 bg-orange-500 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                                        <i class="fa-solid fa-medal"></i> 第三名
+                                    </span>
+                                    <span class="text-xs font-bold text-orange-700 bg-orange-100 px-2.5 py-1 rounded-lg">大專校院組</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-4 leading-snug">《2050年的早晨，我們竟然這樣生活？》</h3>
+                            </div>
+                            <div class="pt-4 border-t border-orange-200/70 space-y-1.5 text-sm">
+                                <div class="font-bold text-slate-700"><i class="fa-solid fa-building-columns text-orange-500 w-5"></i>龍華科技大學 · 數位行銷暨跨境商務系</div>
+                                <div class="text-slate-600"><i class="fa-solid fa-user text-orange-500 w-5"></i>陳〇宇</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 大專校院組 佳作 (8隊) -->
+                    <div class="bg-white rounded-3xl border border-emerald-100 shadow-lg shadow-emerald-100/40 p-6 sm:p-8">
+                        <div class="flex items-center justify-between flex-wrap gap-2 mb-6 pb-4 border-b border-slate-100">
+                            <h3 class="text-xl font-black text-eco-dark flex items-center">
+                                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-eco-green flex items-center justify-center mr-3">
+                                    <i class="fa-solid fa-award"></i>
+                                </span>
+                                大專校院組 · 佳作（8 隊）
+                            </h3>
+                            <span class="text-xs font-bold text-slate-400">依公告順序排列</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《智慧投影衣》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">國立高雄科技大學 · 應用日文系</div>
+                                    <div>王〇紗、江〇凌、張〇蒨</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《2050年永續生活》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">龍華科技大學 · 數位行銷暨跨境商務系</div>
+                                    <div>武〇伶</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《〈完美犯罪〉THE PERFECT CRIME 2050永續生活願景｜AI原創短片》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">正修科技大學 · 電競科技管理學系</div>
+                                    <div>郭〇傑</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《2050舊衣比新衣更潮》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">龍華科技大學 · 觀光休閒系</div>
+                                    <div>阮〇賢</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《如果明天醒來，你已經生活在2050年？》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">龍華科技大學 · 數位行銷暨跨境商務系</div>
+                                    <div>吳〇敏</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《8766》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">朝陽科技大學 · 企業管理系</div>
+                                    <div>劉〇睿</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《AI 2050影片》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">龍華科技大學 · 數位行銷暨跨境商務系</div>
+                                    <div>葉〇辰</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-green mt-1 shrink-0"></i>
+                                    <span>《2050永續生活：用AI解鎖一週零浪費菜單奇蹟》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">龍華科技大學 · 觀光休閒系</div>
+                                    <div>陳〇香</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== 高中職組名單 ==================== -->
+                <div id="winnersHighschool" class="hidden space-y-8">
+                    <!-- 參賽規模亮點 -->
+                    <div class="flex justify-center">
+                        <div class="inline-flex flex-wrap items-center justify-center gap-3 bg-sky-50 border border-sky-200 px-5 py-2.5 rounded-2xl text-sky-800 text-xs sm:text-sm font-bold">
+                            <span><i class="fa-solid fa-users text-sky-500 mr-1.5"></i>共 <strong class="text-sky-900 text-base">53</strong> 組參加</span>
+                            <span class="text-sky-300">|</span>
+                            <span><i class="fa-solid fa-school text-sky-500 mr-1.5"></i>來自 <strong class="text-sky-900 text-base">8</strong> 間高中職</span>
+                        </div>
+                    </div>
+
+                    <!-- 前三名卡片 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 第一名 -->
+                        <div class="bg-gradient-to-b from-amber-50 to-white border-2 border-amber-300 rounded-3xl p-6 sm:p-7 shadow-lg shadow-amber-100/70 relative flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="inline-flex items-center gap-1.5 bg-amber-500 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                                        <i class="fa-solid fa-trophy"></i> 第一名
+                                    </span>
+                                    <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">高中職組</span>
+                                </div>
+                                <h3 class="text-xl sm:text-2xl font-black text-slate-800 mb-4 leading-snug">《衣舊有價，永續無價》</h3>
+                            </div>
+                            <div class="pt-4 border-t border-amber-200/70 space-y-1.5 text-sm">
+                                <div class="font-bold text-slate-700"><i class="fa-solid fa-school text-amber-500 w-5"></i>鶯歌工商 · 資料處理科</div>
+                                <div class="text-slate-600"><i class="fa-solid fa-users text-amber-500 w-5"></i>張〇羽、崔〇宸、黃〇勤、陳〇嬙</div>
+                            </div>
+                        </div>
+
+                        <!-- 第二名 -->
+                        <div class="bg-gradient-to-b from-slate-50 to-white border-2 border-slate-300 rounded-3xl p-6 sm:p-7 shadow-md relative flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="inline-flex items-center gap-1.5 bg-slate-600 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                                        <i class="fa-solid fa-medal"></i> 第二名
+                                    </span>
+                                    <span class="text-xs font-bold text-slate-600 bg-slate-200/80 px-2.5 py-1 rounded-lg">高中職組</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-4 leading-snug">《2050：我的一餐，竟然改變了城市？》</h3>
+                            </div>
+                            <div class="pt-4 border-t border-slate-200 space-y-1.5 text-sm">
+                                <div class="font-bold text-slate-700"><i class="fa-solid fa-school text-slate-500 w-5"></i>金山高中 · 電子商務學程</div>
+                                <div class="text-slate-600"><i class="fa-solid fa-user text-slate-500 w-5"></i>黃〇家</div>
+                            </div>
+                        </div>
+
+                        <!-- 第三名 -->
+                        <div class="bg-gradient-to-b from-orange-50 to-white border-2 border-orange-200 rounded-3xl p-6 sm:p-7 shadow-md relative flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="inline-flex items-center gap-1.5 bg-orange-500 text-white text-xs font-black px-3.5 py-1.5 rounded-full shadow-sm">
+                                        <i class="fa-solid fa-medal"></i> 第三名
+                                    </span>
+                                    <span class="text-xs font-bold text-orange-700 bg-orange-100 px-2.5 py-1 rounded-lg">高中職組</span>
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-4 leading-snug">《我搭上了一班不存在的末班公車》</h3>
+                            </div>
+                            <div class="pt-4 border-t border-orange-200/70 space-y-1.5 text-sm">
+                                <div class="font-bold text-slate-700"><i class="fa-solid fa-school text-orange-500 w-5"></i>醒吾中學 · 幼兒保育科</div>
+                                <div class="text-slate-600"><i class="fa-solid fa-users text-orange-500 w-5"></i>吳〇妤、廖〇萱、葛〇瑄、陳〇蓁</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 高中職組 佳作 (8隊) -->
+                    <div class="bg-white rounded-3xl border border-emerald-100 shadow-lg shadow-emerald-100/40 p-6 sm:p-8">
+                        <div class="flex items-center justify-between flex-wrap gap-2 mb-6 pb-4 border-b border-slate-100">
+                            <h3 class="text-xl font-black text-eco-dark flex items-center">
+                                <span class="w-9 h-9 rounded-xl bg-sky-100 text-eco-blue flex items-center justify-center mr-3">
+                                    <i class="fa-solid fa-award"></i>
+                                </span>
+                                高中職組 · 佳作（8 隊）
+                            </h3>
+                            <span class="text-xs font-bold text-slate-400">依公告順序排列</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《穿越到2050年的我》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">金山高中 · 商經</div>
+                                    <div>賴〇琳</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《我不要再「融」忍你們了》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">鶯歌工商 · 資料處理</div>
+                                    <div>陳〇樺、陳〇瑩</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《如果沒有明天的快樂》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">醒吾中學 · 幼兒保育科</div>
+                                    <div>鄭〇真、陳〇惠</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《2050，最後一次看見自然》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">鶯歌工商 · 資料處理科</div>
+                                    <div>鄭〇翔、林〇瑩、顏〇軒、李〇叡</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《重塑行動力》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">大安高工 · 控制科</div>
+                                    <div>楊〇諠、呂〇欽</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《AI智慧餐桌》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">鶯歌工商 · 資料處理科</div>
+                                    <div>黃〇婷、余〇涵、張〇綾</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《我的衣櫃只有三十件衣服的未來》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">土庫商工 · 資料處理科</div>
+                                    <div>林〇豆、洪〇廷、許〇臣</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-sky-200 transition">
+                                <div class="font-black text-slate-800 mb-1.5 flex items-start gap-2">
+                                    <i class="fa-solid fa-clapperboard text-eco-blue mt-1 shrink-0"></i>
+                                    <span>《誰有資格呼吸》</span>
+                                </div>
+                                <div class="text-xs sm:text-sm text-slate-600 pl-6 space-y-0.5">
+                                    <div class="font-bold text-slate-700">中壢高商 · 資料處理科</div>
+                                    <div>黎〇豪、林〇元、劉〇廷、劉〇魏、羅〇妮、龔〇綺</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 獎金與獎狀領取須知 -->
+                <div class="mt-10 bg-white rounded-3xl border-2 border-emerald-200 shadow-xl shadow-emerald-100/50 overflow-hidden">
+                    <div class="bg-gradient-to-r from-eco-dark to-eco-green px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-lg sm:text-xl font-black flex items-center">
+                            <i class="fa-solid fa-thumbtack text-amber-300 mr-2.5"></i> 獎金與獎狀領取須知
+                        </h3>
+                        <span class="text-xs font-bold bg-white/15 px-3 py-1 rounded-full">請獲獎隊伍務必於期限內完成</span>
+                    </div>
+                    <div class="p-6 sm:p-8">
+                        <p class="text-sm sm:text-base font-bold text-slate-700 mb-6">
+                            請各獲獎組別推派一位組長作為受款人代表，備妥以下資料並於期限內寄出：
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                                <div class="text-xs font-black text-eco-green mb-1 flex items-center">
+                                    <span class="w-5 h-5 rounded-full bg-eco-green text-white inline-flex items-center justify-center mr-2 text-[11px]">1</span>
+                                    繳交文件
+                                </div>
+                                <div class="text-sm font-bold text-slate-800 mt-2">
+                                    身分證影本 ＋ 學生證影本 ＋ 可收款存摺封面
+                                </div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                                <div class="text-xs font-black text-amber-700 mb-1 flex items-center">
+                                    <span class="w-5 h-5 rounded-full bg-amber-500 text-white inline-flex items-center justify-center mr-2 text-[11px]">2</span>
+                                    截止時間
+                                </div>
+                                <div class="text-base font-black text-red-600 mt-2">
+                                    2026/12/09（三）中午 12:00 前
+                                </div>
+                            </div>
+                            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                                <div class="text-xs font-black text-sky-700 mb-1 flex items-center">
+                                    <span class="w-5 h-5 rounded-full bg-sky-500 text-white inline-flex items-center justify-center mr-2 text-[11px]">3</span>
+                                    收件信箱
+                                </div>
+                                <div class="flex items-center justify-between gap-2 mt-2 flex-wrap">
+                                    <a href="mailto:im102@gm.lhu.edu.tw" class="text-sm font-black text-sky-700 hover:underline break-all">im102@gm.lhu.edu.tw</a>
+                                    <button type="button" onclick="copyEmail('im102@gm.lhu.edu.tw')" class="text-xs font-bold bg-white hover:bg-sky-600 hover:text-white text-sky-700 border border-sky-300 px-2.5 py-1 rounded-lg transition shrink-0">
+                                        <i class="fa-regular fa-copy mr-1"></i>複製
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+                            <div>
+                                <i class="fa-solid fa-phone text-eco-green mr-2"></i>
+                                <strong>聯繫洽詢：</strong>龍華科大數商系 陳助理 ｜ (02) 8209-3211 分機 6201
+                            </div>
+                            <div class="text-slate-400 font-medium">公告日期：2026.12.07</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section id="about" class="py-24 relative z-10 bg-white">
+        <!-- 競賽主題與發想 -->
+        <section id="about" class="py-20 sm:py-24 relative z-10 bg-white">
             <div class="max-w-6xl mx-auto px-6">
-                <div class="text-center mb-16">
+                <div class="text-center mb-14">
                     <span class="text-eco-green font-bold tracking-widest text-sm mb-2 block">THEME</span>
                     <h2 class="text-3xl md:text-4xl font-black text-slate-800 mb-4">競賽主題與發想</h2>
                     <div class="w-16 h-1.5 bg-eco-green mx-auto rounded-full"></div>
@@ -156,13 +580,13 @@
                 <div class="glass-card p-8 md:p-12 rounded-[2rem]">
                     <div class="flex flex-col md:flex-row gap-8 items-center">
                         <div class="w-full md:w-1/3 flex justify-center">
-                            <div class="w-48 h-48 bg-emerald-50 rounded-full flex items-center justify-center relative">
+                            <div class="w-44 h-44 bg-emerald-50 rounded-full flex items-center justify-center relative">
                                 <div class="absolute inset-0 bg-eco-green/10 rounded-full animate-ping"></div>
                                 <i class="fa-solid fa-earth-asia text-7xl text-eco-green"></i>
                             </div>
                         </div>
                         <div class="w-full md:w-2/3">
-                            <p class="text-lg text-slate-600 leading-loose mb-8">
+                            <p class="text-base sm:text-lg text-slate-600 leading-loose mb-8">
                                 參賽作品應以短影音呈現「<span class="text-eco-green font-bold text-xl px-1">2050 永續生活願景</span>」，並展現生成式 AI 在創意影音製作中的應用。參賽者可提出未來生活的想像、生活創意或可實際執行的永續行動，透過具感染力的敘事，引導觀眾理解永續價值。
                             </p>
                             <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center">
@@ -181,9 +605,10 @@
             </div>
         </section>
 
-        <section id="rules" class="py-24 relative z-10 bg-slate-50">
+        <!-- 參賽辦法與作品規則 -->
+        <section id="rules" class="py-20 sm:py-24 relative z-10 bg-slate-50">
             <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center mb-16">
+                <div class="text-center mb-14">
                     <span class="text-eco-blue font-bold tracking-widest text-sm mb-2 block">RULES</span>
                     <h2 class="text-3xl md:text-4xl font-black text-slate-800 mb-4">參賽辦法與作品規則</h2>
                     <div class="w-16 h-1.5 bg-eco-blue mx-auto rounded-full"></div>
@@ -196,7 +621,7 @@
                             <div class="w-10 h-10 rounded-lg bg-emerald-100 text-eco-green flex items-center justify-center mr-3"><i class="fa-solid fa-users"></i></div>
                             一、參賽資格
                         </h3>
-                        <ul class="space-y-4 text-slate-600">
+                        <ul class="space-y-4 text-slate-600 text-sm sm:text-base">
                             <li class="flex items-start">
                                 <i class="fa-solid fa-check text-eco-green mt-1 mr-3 text-lg"></i>
                                 <span>全國公私立大專校院（含研究生）及高中職（含進修部）在校生均可參加，<strong class="text-red-500">休學生不在本競賽參賽範圍</strong>。</span>
@@ -224,7 +649,7 @@
                         </ul>
                         
                         <div class="mt-8 space-y-4">
-                            <!-- 新增：醒目的重要報名須知提示框 -->
+                            <!-- 重要報名須知提示框 -->
                             <div class="bg-amber-50 p-6 rounded-2xl border border-amber-200 shadow-sm relative overflow-hidden">
                                 <div class="absolute top-0 left-0 w-2 h-full bg-amber-400"></div>
                                 <h4 class="font-bold text-amber-900 mb-3 flex items-center"><i class="fa-solid fa-laptop-file text-amber-600 mr-2 text-lg"></i> 報名方式與重要提醒</h4>
@@ -240,13 +665,13 @@
                                 </ul>
                             </div>
                             
-                            <!-- 原有的活動時程 -->
+                            <!-- 活動時程 -->
                             <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
                                 <h4 class="font-bold text-slate-800 mb-4 flex items-center"><i class="fa-regular fa-calendar-check text-eco-blue mr-2"></i> 活動時程</h4>
-                                <div class="space-y-3">
+                                <div class="space-y-3 text-sm sm:text-base">
                                     <div class="flex justify-between items-center border-b border-slate-200 pb-2">
                                         <span class="text-slate-500">報名及資料上傳截止</span>
-                                        <span class="text-eco-dark font-black text-right">2026/11/27 (五)<br class="md:hidden"> 23:59</span>
+                                        <span class="text-eco-dark font-black text-right">2026/11/27 (五) 23:59</span>
                                     </div>
                                     <div class="flex justify-between items-center pb-1">
                                         <span class="text-slate-500">得獎結果公告</span>
@@ -265,41 +690,40 @@
                             二、作品規則
                         </h3>
                         <div class="space-y-6 text-slate-600 relative">
-                            <!-- 連接線 -->
                             <div class="absolute left-[11px] top-8 bottom-4 w-0.5 bg-slate-100 z-0"></div>
                             
                             <div class="relative z-10 pl-8">
-                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-blue flex items-center justify-center"></div>
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-blue"></div>
                                 <div class="font-bold text-slate-800 mb-1 text-lg">1. 影片格式與長度</div>
                                 <p class="text-sm leading-relaxed">影片長度限 <strong class="text-eco-blue bg-blue-50 px-1 rounded">30–60 秒</strong>（含 30 及 60 秒）。作品須上傳 <strong class="text-slate-800">MP4</strong> 原始檔案至本報名系統。</p>
                             </div>
                             
                             <div class="relative z-10 pl-8">
-                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-blue flex items-center justify-center"></div>
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-blue"></div>
                                 <div class="font-bold text-slate-800 mb-1 text-lg">2. YouTube 連結</div>
                                 <p class="text-sm leading-relaxed">作品同時須上傳至 YouTube 並設定為<strong class="text-red-500 bg-red-50 px-1 rounded">「不公開 (Unlisted)」</strong>，請勿設定為「私人（Private）」。評選期間須維持可正常播放。</p>
                             </div>
 
                             <div class="relative z-10 pl-8">
-                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-accent shadow-[0_0_10px_rgba(245,158,11,0.3)] flex items-center justify-center"></div>
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-accent shadow-[0_0_10px_rgba(245,158,11,0.3)]"></div>
                                 <div class="font-bold text-eco-accent mb-1 text-lg">3. 作品介紹簡報 (新增)</div>
                                 <p class="text-sm leading-relaxed">報名截止前須完成共 <strong class="text-eco-accent font-bold">15 頁</strong>的作品介紹簡報，並上傳 <strong class="text-slate-800">PDF 檔</strong>。內容須包括主題、行銷目的、受眾設定、創意及影音製作的完整性、行銷策略的適配性，以及執行成效與策略。</p>
                             </div>
                             
                             <div class="relative z-10 pl-8">
-                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-green shadow-[0_0_10px_rgba(16,185,129,0.3)] flex items-center justify-center"></div>
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-green shadow-[0_0_10px_rgba(16,185,129,0.3)]"></div>
                                 <div class="font-bold text-eco-dark mb-1 text-lg">4. 生成式 AI 應用 (核心)</div>
                                 <p class="text-sm leading-relaxed">作品須 <strong class="text-eco-green font-bold">至少使用 2 類不同</strong> 的生成式 AI 技術 (腳本/文字、圖像、影片、語音/配音、音樂/配樂)。<br><span class="text-xs text-slate-400">※註：使用兩個不同 AI 工具進行同一類生成，不視為兩類技術。</span></p>
                             </div>
                             
                             <div class="relative z-10 pl-8">
-                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-green flex items-center justify-center"></div>
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-eco-green"></div>
                                 <div class="font-bold text-slate-800 mb-1 text-lg">5. AI 使用紀錄填寫</div>
                                 <p class="text-sm leading-relaxed">報名時須提供 <strong class="text-eco-green font-bold">至少 3 組</strong> 實際使用於作品的紀錄，包含：AI工具名稱、技術類型、提示詞(Prompt)、產出內容與實際運用方式。</p>
                             </div>
                             
                             <div class="relative z-10 pl-8">
-                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-slate-300 flex items-center justify-center"></div>
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-white border-4 border-slate-300"></div>
                                 <div class="font-bold text-slate-800 mb-1 text-lg">6. 原創性與授權</div>
                                 <p class="text-sm leading-relaxed">須為原創內容，不得抄襲。相同作品如曾獲前三名或其他主要獎項，不得再以相同作品參賽。素材均須遵守著作權規定。</p>
                             </div>
@@ -309,9 +733,10 @@
             </div>
         </section>
 
-        <section id="scoring" class="py-24 relative z-10 bg-white border-y border-slate-100">
+        <!-- 評分標準 -->
+        <section id="scoring" class="py-20 sm:py-24 relative z-10 bg-white border-y border-slate-100">
             <div class="max-w-5xl mx-auto px-6">
-                <div class="text-center mb-16">
+                <div class="text-center mb-14">
                     <span class="text-eco-accent font-bold tracking-widest text-sm mb-2 block">SCORING</span>
                     <h2 class="text-3xl md:text-4xl font-black text-slate-800 mb-4">評分標準</h2>
                     <div class="w-16 h-1.5 bg-eco-accent mx-auto rounded-full"></div>
@@ -319,43 +744,38 @@
                 
                 <div class="bg-white p-8 md:p-12 rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100">
                     <div class="space-y-8">
-                        <!-- Item 1 -->
                         <div>
                             <div class="flex justify-between items-end mb-2">
-                                <span class="font-bold text-lg text-slate-700">2050 永續生活願景的主題符合度</span>
-                                <span class="text-3xl font-black text-eco-accent">20<span class="text-lg">%</span></span>
+                                <span class="font-bold text-base sm:text-lg text-slate-700">2050 永續生活願景的主題符合度</span>
+                                <span class="text-2xl sm:text-3xl font-black text-eco-accent">20<span class="text-base">%</span></span>
                             </div>
                             <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-eco-accent h-3 rounded-full" style="width: 20%"></div></div>
                         </div>
-                        <!-- Item 2 -->
                         <div>
                             <div class="flex justify-between items-end mb-2">
-                                <span class="font-bold text-lg text-slate-700">行銷溝通清晰度 <span class="text-sm font-normal text-slate-500">(目標受眾、核心訊息與 CTA)</span></span>
-                                <span class="text-3xl font-black text-eco-accent">20<span class="text-lg">%</span></span>
+                                <span class="font-bold text-base sm:text-lg text-slate-700">行銷溝通清晰度 <span class="text-xs sm:text-sm font-normal text-slate-500">(目標受眾、核心訊息與 CTA)</span></span>
+                                <span class="text-2xl sm:text-3xl font-black text-eco-accent">20<span class="text-base">%</span></span>
                             </div>
                             <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-eco-accent h-3 rounded-full" style="width: 20%"></div></div>
                         </div>
-                        <!-- Item 3 -->
                         <div>
                             <div class="flex justify-between items-end mb-2">
-                                <span class="font-bold text-lg text-slate-700">短影音作品的行銷創意及吸睛程度</span>
-                                <span class="text-3xl font-black text-eco-accent">15<span class="text-lg">%</span></span>
+                                <span class="font-bold text-base sm:text-lg text-slate-700">短影音作品的行銷創意及吸睛程度</span>
+                                <span class="text-2xl sm:text-3xl font-black text-eco-accent">15<span class="text-base">%</span></span>
                             </div>
                             <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-eco-accent h-3 rounded-full" style="width: 15%"></div></div>
                         </div>
-                        <!-- Item 4 -->
                         <div>
                             <div class="flex justify-between items-end mb-2">
-                                <span class="font-bold text-lg text-slate-700">影音剪輯技巧及視覺風格一致性</span>
-                                <span class="text-3xl font-black text-eco-accent">20<span class="text-lg">%</span></span>
+                                <span class="font-bold text-base sm:text-lg text-slate-700">影音剪輯技巧及視覺風格一致性</span>
+                                <span class="text-2xl sm:text-3xl font-black text-eco-accent">20<span class="text-base">%</span></span>
                             </div>
                             <div class="w-full bg-slate-100 rounded-full h-3"><div class="bg-eco-accent h-3 rounded-full" style="width: 20%"></div></div>
                         </div>
-                        <!-- Item 5 -->
                         <div class="p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
                             <div class="flex justify-between items-end mb-2">
-                                <span class="font-bold text-xl text-eco-dark flex items-center"><i class="fa-solid fa-wand-magic-sparkles text-eco-green mr-2"></i> 生成式 AI 應用創新度</span>
-                                <span class="text-4xl font-black text-eco-green">25<span class="text-lg">%</span></span>
+                                <span class="font-bold text-lg sm:text-xl text-eco-dark flex items-center"><i class="fa-solid fa-wand-magic-sparkles text-eco-green mr-2"></i> 生成式 AI 應用創新度</span>
+                                <span class="text-3xl sm:text-4xl font-black text-eco-green">25<span class="text-lg">%</span></span>
                             </div>
                             <div class="w-full bg-emerald-200 rounded-full h-4"><div class="bg-eco-green h-4 rounded-full shadow-sm" style="width: 25%"></div></div>
                         </div>
@@ -364,7 +784,8 @@
             </div>
         </section>
 
-        <section id="prizes" class="py-24 relative z-10 bg-eco-light">
+        <!-- 比賽獎勵 -->
+        <section id="prizes" class="py-20 sm:py-24 relative z-10 bg-eco-light">
             <div class="max-w-6xl mx-auto px-6 text-center">
                 <span class="text-eco-green font-bold tracking-widest text-sm mb-2 block">PRIZES</span>
                 <h2 class="text-3xl md:text-4xl font-black text-slate-800 mb-4">比賽獎勵</h2>
@@ -372,7 +793,7 @@
                 <p class="text-slate-600 mb-12">大專校院組 及 高中職組 <strong class="text-eco-green bg-white px-2 py-1 rounded shadow-sm">分別評選與敘獎</strong>，各獎項得依評審結果從缺。</p>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 items-end">
-                    <!-- 第二名 (銀) -->
+                    <!-- 第二名 -->
                     <div class="order-2 md:order-1 bg-white border border-slate-200 rounded-[2rem] p-8 shadow-lg hover:-translate-y-2 transition-transform duration-300">
                         <div class="w-20 h-20 mx-auto bg-slate-100 rounded-full flex items-center justify-center mb-4 shadow-inner">
                             <i class="fa-solid fa-medal text-4xl text-slate-400"></i>
@@ -382,8 +803,8 @@
                         <div class="text-sm text-slate-500 font-bold bg-slate-50 py-2 rounded-lg">及電子獎狀</div>
                     </div>
                     
-                    <!-- 第一名 (金) -->
-                    <div class="order-1 md:order-2 bg-gradient-to-b from-amber-50 to-white border-2 border-amber-200 rounded-[2rem] p-10 shadow-xl shadow-amber-100 transform scale-100 md:scale-105 z-10">
+                    <!-- 第一名 -->
+                    <div class="order-1 md:order-2 relative bg-gradient-to-b from-amber-50 to-white border-2 border-amber-200 rounded-[2rem] p-10 shadow-xl shadow-amber-100 md:scale-105 z-10">
                         <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-amber-400 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">CHAMPION</div>
                         <div class="w-24 h-24 mx-auto bg-amber-100 rounded-full flex items-center justify-center mb-4 shadow-inner">
                             <i class="fa-solid fa-trophy text-5xl text-amber-500"></i>
@@ -393,7 +814,7 @@
                         <div class="text-sm text-amber-800 font-bold bg-amber-100/50 py-2 rounded-lg">及電子獎狀</div>
                     </div>
                     
-                    <!-- 第三名 (銅) -->
+                    <!-- 第三名 -->
                     <div class="order-3 bg-white border border-slate-200 rounded-[2rem] p-8 shadow-lg hover:-translate-y-2 transition-transform duration-300">
                         <div class="w-20 h-20 mx-auto bg-orange-50 rounded-full flex items-center justify-center mb-4 shadow-inner">
                             <i class="fa-solid fa-medal text-4xl text-orange-400"></i>
@@ -405,29 +826,30 @@
                 </div>
                 
                 <!-- 佳作 -->
-                <div class="bg-white border border-slate-100 rounded-2xl p-6 inline-flex flex-col md:flex-row items-center justify-center mx-auto min-w-[300px] shadow-md gap-4 md:gap-8">
+                <div class="bg-white border border-slate-100 rounded-2xl p-6 inline-flex flex-col md:flex-row items-center justify-center mx-auto min-w-[280px] shadow-md gap-4 md:gap-8">
                     <div class="flex items-center">
                         <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mr-4">
                             <i class="fa-solid fa-award text-eco-blue text-xl"></i>
                         </div>
                         <span class="text-xl text-slate-700 font-bold">佳作 (各組 8 隊)</span>
                     </div>
-                    <div class="text-left border-l-0 md:border-l border-slate-200 pl-0 md:pl-8">
+                    <div class="text-center md:text-left border-l-0 md:border-l border-slate-200 pl-0 md:pl-8">
                         <div class="font-black text-3xl text-eco-blue mb-1">NT$ 1,000</div>
                         <div class="text-sm text-slate-500 font-bold">及電子獎狀</div>
                     </div>
                 </div>
 
-                <div class="mt-12 bg-white/60 backdrop-blur p-6 rounded-2xl text-left md:text-center text-sm text-slate-600 max-w-3xl mx-auto border border-emerald-100">
+                <div class="mt-10 bg-white/75 backdrop-blur p-6 rounded-2xl text-left md:text-center text-sm text-slate-600 max-w-3xl mx-auto border border-emerald-100">
                     <i class="fa-solid fa-circle-info text-eco-green mr-2"></i>
                     獎勵金由每隊隊長代表領取。獲獎團隊之<strong class="text-slate-800 mx-1">每位隊員及指導老師</strong>，各頒發電子獎狀 1 張。
                 </div>
             </div>
         </section>
 
-        <section id="portals" class="py-24 relative z-10 bg-white">
+        <!-- 大會系統入口 -->
+        <section id="portals" class="py-20 sm:py-24 relative z-10 bg-white">
             <div class="max-w-6xl mx-auto px-6 relative z-10">
-                <div class="text-center mb-16">
+                <div class="text-center mb-14">
                     <span class="text-slate-400 font-bold tracking-widest text-sm mb-2 block">SYSTEMS</span>
                     <h2 class="text-3xl md:text-4xl font-black text-slate-800 mb-4">大會系統入口</h2>
                     <div class="w-16 h-1.5 bg-slate-200 mx-auto rounded-full"></div>
@@ -435,7 +857,7 @@
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
                     <!-- 報名入口 -->
-                    <a href="registration.html" class="portal-link hover-lift group bg-white border border-slate-200 p-8 rounded-[2rem] text-center block relative overflow-hidden" data-target="參賽團隊報名表單">
+                    <a href="registration.html" class="portal-link hover-lift group bg-white border border-slate-200 p-8 rounded-[2rem] text-center block relative overflow-hidden">
                         <div class="w-20 h-20 bg-emerald-50 rounded-2xl flex items-center justify-center text-4xl mx-auto mb-6 group-hover:bg-eco-green group-hover:text-white transition duration-300 text-eco-green shadow-inner">
                             <i class="fa-solid fa-paper-plane"></i>
                         </div>
@@ -446,7 +868,7 @@
                     </a>
                     
                     <!-- 評審入口 -->
-                    <a href="judge.html" class="portal-link hover-lift group bg-white border border-slate-200 p-8 rounded-[2rem] text-center block relative overflow-hidden" data-target="評審專屬評分系統">
+                    <a href="judge.html" class="portal-link hover-lift group bg-white border border-slate-200 p-8 rounded-[2rem] text-center block relative overflow-hidden">
                         <div class="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center text-4xl mx-auto mb-6 group-hover:bg-eco-blue group-hover:text-white transition duration-300 text-eco-blue shadow-inner">
                             <i class="fa-solid fa-gavel"></i>
                         </div>
@@ -457,7 +879,7 @@
                     </a>
                     
                     <!-- 管理員入口 -->
-                    <a href="admin.html" class="portal-link hover-lift group bg-white border border-slate-200 p-8 rounded-[2rem] text-center block relative overflow-hidden" data-target="主辦單位管理後台">
+                    <a href="admin.html" class="portal-link hover-lift group bg-white border border-slate-200 p-8 rounded-[2rem] text-center block relative overflow-hidden">
                         <div class="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center text-4xl mx-auto mb-6 group-hover:bg-slate-800 group-hover:text-white transition duration-300 text-slate-700 shadow-inner">
                             <i class="fa-solid fa-shield-halved"></i>
                         </div>
@@ -471,6 +893,7 @@
         </section>
     </main>
     
+    <!-- 頁尾 -->
     <footer class="bg-[#064e3b] text-emerald-100 py-16 relative z-10 border-t-4 border-eco-green">
         <div class="max-w-6xl mx-auto px-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center mb-10">
@@ -484,15 +907,15 @@
                         <p><strong class="text-emerald-100 w-24 inline-block">聯絡電話：</strong>(02) 8209-3211 分機 6201、6202</p>
                         <p><strong class="text-emerald-100 w-24 inline-block">活動專用信箱：</strong><a href="mailto:it@mail.lhu.edu.tw" class="hover:text-white underline decoration-emerald-500/50">it@mail.lhu.edu.tw</a></p>
                     </div>
-                    <div class="mt-6 p-4 bg-emerald-900/50 rounded-xl text-xs text-emerald-200/60 border border-emerald-800/50">
+                    <div class="mt-6 p-4 bg-emerald-900/50 rounded-xl text-xs text-emerald-200/70 border border-emerald-800/50">
                         ※ 活動簡章如有未盡事宜，主辦單位得修正或補充，並於官方網站公告。
                     </div>
                 </div>
                 <div class="text-left md:text-right">
-                    <div class="font-black text-4xl md:text-5xl tracking-widest text-emerald-800 mb-4 opacity-50 select-none">
+                    <div class="font-black text-4xl md:text-5xl tracking-widest text-emerald-800 mb-4 opacity-60 select-none">
                         VISION <span class="text-emerald-900">2050</span>
                     </div>
-                    <a href="https://dmcc.lhu.edu.tw/" target="_blank" class="inline-flex items-center bg-emerald-900/40 border border-emerald-700/50 hover:bg-emerald-800 hover:text-white px-5 py-2.5 rounded-xl transition text-sm font-bold shadow-sm">
+                    <a href="https://dmcc.lhu.edu.tw/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center bg-emerald-900/40 border border-emerald-700/50 hover:bg-emerald-800 hover:text-white px-5 py-2.5 rounded-xl transition text-sm font-bold shadow-sm">
                         <i class="fa-solid fa-globe mr-2"></i>系所官方網站
                     </a>
                 </div>
@@ -501,21 +924,69 @@
             <div class="pt-8 border-t border-emerald-800/50 flex flex-col md:flex-row justify-between items-center text-xs text-emerald-200/50">
                 <p>&copy; 2026 LHU DMCC. All rights reserved.</p>
                 <div class="mt-4 md:mt-0 space-x-6">
-                    <span class="hover:text-white cursor-pointer transition">隱私權政策</span>
-                    <span class="hover:text-white cursor-pointer transition">授權條款</span>
+                    <span>隱私權政策</span>
+                    <span>授權條款</span>
                 </div>
             </div>
         </div>
     </footer>
 
-    <div id="customToast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-5 rounded-2xl shadow-2xl z-[100] hidden flex flex-col items-center min-w-[320px] max-w-sm border border-slate-700">
-        <div class="flex items-center space-x-3 mb-3">
-            <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-500 text-xl"><i class="fa-solid fa-info"></i></div>
-            <span class="font-bold text-lg text-amber-400" id="toastTitle">提示</span>
-        </div>
-        <p class="text-sm text-slate-300 text-center leading-relaxed" id="toastMessage"></p>
-        <button onclick="document.getElementById('customToast').classList.add('hidden')" class="mt-5 w-full font-bold bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl transition">我知道了</button>
+    <!-- 輕量提示 Toast (用於複製信箱回饋) -->
+    <div id="copyToast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-2xl z-[100] hidden items-center gap-2.5 text-sm font-bold border border-slate-700">
+        <i class="fa-solid fa-circle-check text-eco-green text-base"></i>
+        <span id="copyToastText">已複製到剪貼簿</span>
     </div>
 
+    <script>
+        // 切換「大專校院組」與「高中職組」得獎名單分頁
+        function switchWinnerTab(group) {
+            const collegePanel = document.getElementById('winnersCollege');
+            const highschoolPanel = document.getElementById('winnersHighschool');
+            const collegeBtn = document.getElementById('tabBtnCollege');
+            const highschoolBtn = document.getElementById('tabBtnHighschool');
+
+            if (group === 'college') {
+                collegePanel.classList.remove('hidden');
+                highschoolPanel.classList.add('hidden');
+                collegeBtn.className = 'flex-1 sm:flex-none px-5 sm:px-8 py-3 rounded-xl font-black text-sm sm:text-base transition-all duration-200 bg-eco-green text-white shadow-md';
+                highschoolBtn.className = 'flex-1 sm:flex-none px-5 sm:px-8 py-3 rounded-xl font-black text-sm sm:text-base transition-all duration-200 text-slate-600 hover:text-eco-dark';
+            } else {
+                collegePanel.classList.add('hidden');
+                highschoolPanel.classList.remove('hidden');
+                highschoolBtn.className = 'flex-1 sm:flex-none px-5 sm:px-8 py-3 rounded-xl font-black text-sm sm:text-base transition-all duration-200 bg-eco-blue text-white shadow-md';
+                collegeBtn.className = 'flex-1 sm:flex-none px-5 sm:flex-none sm:px-8 py-3 rounded-xl font-black text-sm sm:text-base transition-all duration-200 text-slate-600 hover:text-eco-dark';
+            }
+        }
+
+        // 複製領獎收件信箱 (相容 iFrame 與所有瀏覽器)
+        let copyToastTimer = null;
+        function copyEmail(email) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = email;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showCopyToast('已複製收件信箱：' + email);
+            } catch (err) {
+                showCopyToast('請手動複製信箱：' + email);
+            }
+        }
+
+        function showCopyToast(message) {
+            const toast = document.getElementById('copyToast');
+            document.getElementById('copyToastText').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(copyToastTimer);
+            copyToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
+        }
+    </script>
 </body>
 </html>
